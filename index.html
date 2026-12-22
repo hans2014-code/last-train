@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last train</title>
+<meta name="description" content="A maze game set in an underground station at night. Guide a courier to the last train on each of 20 floors before they get completely lost.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%232f43b8%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2221%22 fill=%22%23ffc42b%22 stroke=%22%2317133d%22 stroke-width=%226%22/%3E%3Cpath d=%22M22 25h20M32 25v18%22 stroke=%22%2317133d%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<meta property="og:title" content="Last train">
+<meta property="og:description" content="A maze game set in an underground station at night. 20 floors, four couriers, free to play in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hans2014-code.github.io/last-train/">
+<meta property="og:image" content="https://hans2014-code.github.io/last-train/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="Last train is a maze game with 20 floors of an underground station at night. The player guides a night courier to the last train on each floor; steps and fights raise a confusion meter in steps of 5%, and items found in dead ends lower it. Tokens unlock four characters and upgrades. Cleaning robots, ticket gates, drones and a giant ticket machine roam the platforms, and later floors add crates and gaps. Bold blue, peach, red and yellow poster-style illustrated puzzle game with speech bubbles.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#17133d;--wall:#2f43b8;--tile:#f7f5ff;--red:#f0432c;--yel:#ffc42b;--teal:#23a98f;--floor:#ffd6bd}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:600 17px/1.4 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0}p{margin:0}.tx{font-weight:800;font-family:Overpass,system-ui,sans-serif}
+button{font:800 16px/1.1 Overpass,system-ui,sans-serif;min-height:48px;border:4px solid var(--ink);border-radius:6px;padding:8px 16px 5px;cursor:pointer;background:var(--tile);color:var(--ink)}
+button:hover{background:#dcd8f2}button.go{background:var(--yel)}button.go:hover{background:#ffd768}button:disabled{background:#d3cfe6;border-color:#6d688f;color:#4b4670;cursor:default}
+:focus-visible{outline:4px solid var(--red);outline-offset:2px}[hidden]{display:none!important}
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{display:grid;grid-template-columns:minmax(230px,300px) minmax(0,calc(100vh - 96px));grid-template-areas:"talk top" "talk board" "meter board" "act board";grid-template-rows:auto auto auto 1fr;gap:14px clamp(14px,2.4vw,30px);justify-content:center;padding:14px clamp(14px,2.4vw,30px)}
+#top{grid-area:top;display:flex;align-items:center;gap:8px}#fn{background:var(--yel);border:4px solid var(--ink);border-radius:6px;padding:10px 16px 6px;font-size:22px;white-space:nowrap}
+#coins{margin-left:auto;display:flex;align-items:center;gap:7px;color:#fff;font-size:21px;font-weight:800;padding:4px 6px 0}#coins svg{width:28px;height:28px;margin-top:-4px}
+#bs{width:50px;padding:0;display:grid;place-items:center}#bs svg{width:27px;height:27px}
+#wrap{grid-area:board}
+#b:focus-visible{outline:3px solid #fff}#b{display:block;width:100%;height:auto;border-radius:6px;background:#221d57;outline-offset:-4px;box-shadow:0 0 0 5px var(--ink);touch-action:manipulation;cursor:pointer}
+#talk{grid-area:talk;display:grid;grid-template-rows:116px auto;gap:20px}
+#face{grid-row:2}#say{grid-row:1;align-self:end;position:relative;background:#fff;border:4px solid var(--ink);border-radius:8px;padding:14px 16px 10px;font-size:19px;font-weight:700;line-height:1.25}
+#say::after{content:'';position:absolute;left:50%;bottom:-17px;width:22px;height:22px;background:#fff;border:solid var(--ink);border-width:0 4px 4px 0;transform:skewY(38deg) scaleY(.9)}
+#say.in{animation:in .16s ease-out}@keyframes in{from{transform:translateY(8px) scale(.96)}}
+#face{transform-origin:50% 100%}.hop{animation:hop .45s}@keyframes hop{35%{transform:translateY(-14px)}70%{transform:translateY(2px)}}.jump{animation:jump .35s}@keyframes jump{30%{transform:translateY(-5px)}}.shake{animation:sh .3s}.lean{animation:lean .3s}@keyframes lean{40%{transform:rotate(3deg) translateX(8px)}}
+#face svg{display:block;width:100%;height:auto;max-height:38vh;border:4px solid var(--ink);border-radius:8px}
+#meter{grid-area:meter;background:var(--tile);border:4px solid var(--ink);border-radius:8px;padding:14px 14px 10px}
+#meter h2{font-size:19px;display:flex;justify-content:space-between}
+.bar{position:relative;height:24px;background:#fff;border:3px solid var(--ink);overflow:hidden;margin:5px 0 9px}.bar b{display:block;height:100%;transition:width .2s,background .3s}.bar i{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}
+#tk{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700}#tk i{width:16px;height:16px;border-radius:50%;border:3px solid var(--ink);background:#fff;margin-top:-4px}#tk i.on{background:var(--red)}#tk{flex-wrap:wrap}#tk b,#tk span{white-space:nowrap}#tk span{margin-left:auto}
+#act{grid-area:act;display:flex;flex-wrap:wrap;gap:8px;align-content:start}#act>button{flex:1 1 40%}
+#pad{display:none;grid-template-columns:repeat(3,54px);gap:6px;justify-content:center;width:100%}.pad #pad{display:grid}#pad button{padding:0;min-height:54px;display:grid;place-items:center}#pad svg{width:24px;height:24px}#pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}
+#w{transition:transform .22s ease-out}.mv{transition:transform var(--mv,.14s) linear}
+.lun{animation:lun .24s}@keyframes lun{45%{transform:translate(var(--x),var(--y))}}.bonk{animation:bonk .28s}@keyframes bonk{25%{transform:translateX(-9px)}65%{transform:translateX(9px)}}
+.bob{animation:bob .5s infinite alternate ease-in-out}@keyframes bob{to{transform:translateY(-4px)}}
+.sw{transform-box:fill-box;transform-origin:center;animation:sp 2.4s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.pop{font:800 30px Overpass,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:9px;stroke-linejoin:round;animation:pop 1s ease-out forwards}@keyframes pop{to{transform:translateY(-44px);opacity:0}}
+.shake{animation:sh .25s}@keyframes sh{30%{transform:translateX(-6px)}70%{transform:translateX(6px)}}
+@media(max-width:700px){#app{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "talk" "board" "meter" "act";grid-template-rows:none;gap:12px;padding:10px 14px}
+#top{gap:6px}#top button{padding-inline:10px;font-size:15px}#fn{font-size:18px;padding-inline:10px}
+#talk{grid-template:78px/78px minmax(0,1fr);gap:18px;align-items:center}#face{grid-area:1/1}#say{grid-area:1/2;align-self:center;justify-self:start;padding:9px 12px 6px;font-size:17px}#say::after{left:-12px;bottom:auto;top:calc(50% - 9px);width:18px;height:18px;border-width:0 0 4px 4px;transform:rotate(45deg)}
+#face svg{height:78px;width:78px}#wrap{justify-self:center;width:min(100%,56vh)}#meter{padding:9px 12px 6px}#meter h2{font-size:17px}.bar{height:20px;margin:3px 0 6px}}
+@media(max-width:380px){#bc{font-size:14px!important}#coins{padding-inline:0}}
+</style>
+<main id="app">
+<header id="top"><h1 id="fn"></h1><div id="coins" role="img" aria-label="Tokens"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#ffc42b" stroke="#17133d" stroke-width="5"/><path d="M13 15h14M20 15v13" stroke="#17133d" stroke-width="5" stroke-linecap="round"/></svg><span id="cn">0</span></div><button id="bf">Floors</button><button id="bc">Crew</button><button id="bs" aria-label="Settings"><svg viewBox="0 0 28 28" fill="none" stroke="#17133d" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M3 8h9M20 8h5M3 20h4M15 20h10"/><circle cx="16" cy="8" r="3.400"/><circle cx="11" cy="20" r="3.400"/></svg></button></header>
+<section id="talk" aria-live="polite"><p id="say" hidden></p><div id="face" aria-hidden="true"></div></section>
+<div id="wrap"><svg id="b" viewBox="0 0 900 900" role="application" tabindex="0" aria-label="Station maze. Use W, A, S, D or the arrow keys, or tap a path."><g id="w"><g id="tl"></g><g id="it"></g><g id="bx"></g><g id="ex"></g><g id="gs"></g><g id="me"></g><g id="gf"></g><g id="fx"></g></g><g id="ar"></g></svg></div>
+<section id="meter"><h2><span>Confusion</span><span id="pc"></span></h2><div class="bar" role="progressbar" aria-label="Confusion" aria-valuemin="0" aria-valuemax="100" id="pb"><b id="br"></b><i style="left:50%"></i><i style="left:80%"></i></div><p id="tk"></p></section>
+<section id="act"><button id="wt" class="go">Wait</button><button id="rs">Restart floor</button><button id="pw" hidden></button><div id="pad"><button data-k="0" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M12 4l9 15H3z" fill="#17133d"/></svg></button><button data-k="3" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M4 12l15-9v18z" fill="#17133d"/></svg></button><button data-k="2" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M12 20L3 5h18z" fill="#17133d"/></svg></button><button data-k="1" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M20 12L5 3v18z" fill="#17133d"/></svg></button></div></section>
+</main>
+<style>
+#ov{position:fixed;inset:0;background:#17133de6;display:grid;place-items:center;padding:14px;overflow:auto;z-index:2}
+#dg{background:var(--tile);border:5px solid var(--ink);border-radius:10px;padding:clamp(18px,3vw,30px);width:min(760px,100%);display:grid;gap:16px;max-height:100%;overflow:auto}
+#dg h2{font-size:31px}#dg h3{font-size:20px}#dg .row{display:flex;flex-wrap:wrap;gap:10px}
+.fs{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px}#dg .f{background:var(--wall);color:#fff;min-height:76px;display:grid;place-items:center;align-content:center;gap:4px;padding:8px 4px 4px;font-size:14px}#dg .f b{font-size:25px}#dg .f.boss{background:#b8241a}#dg .f.on{outline:5px solid var(--yel)}#dg .f:disabled{background:#d3cfe6;color:#4b4670}
+.cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.c{border:4px solid var(--ink);border-radius:8px;display:grid;align-content:start;gap:6px;background:#fff}.c svg{width:100%;height:150px;display:block;border-bottom:4px solid var(--ink)}.c>:not(svg){margin-inline:12px}.c p{font-size:15px;line-height:1.35}.c button{margin-top:auto;margin-bottom:12px}.c.on{outline:5px solid var(--red)}.cs{align-items:stretch}.c{grid-template-rows:auto auto auto 1fr}
+.us,.hs{display:grid;gap:8px}.u{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-top:3px solid var(--ink);padding:10px 0 2px}.u p{font-size:15px}
+.h{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;border-top:3px solid var(--ink);padding-top:8px}.h svg{width:64px;height:64px}.h p{font-size:16px}
+.stars{display:flex;gap:8px}.stars svg{width:56px;height:56px}.ls{display:grid;gap:4px}
+.s{display:grid;gap:10px;border-top:3px solid var(--ink);padding-top:12px}.s label,.s .l{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}.s input[type=range]{width:min(240px,100%);accent-color:var(--red);height:32px}.s input[type=checkbox]{width:28px;height:28px;accent-color:var(--red)}
+.g{display:flex;flex-wrap:wrap;gap:6px}#dg .g button{min-height:44px;padding-inline:12px;font-size:15px}#dg .g button[aria-pressed=true]{background:var(--ink);color:#fff}
+.ks{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px}.ks b{white-space:nowrap}
+.cover{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;background:var(--floor);border:4px solid var(--ink);border-radius:8px;padding:34px 16px 8px}.cover svg{width:100%;height:clamp(110px,24vh,190px)}
+</style>
+<div id="ov" hidden><div id="dg" role="dialog" aria-modal="true" aria-label="Menu"></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),T=100,D=[[0,-1],[1,0],[0,1],[-1,0]],LAST=20,KEY='lost-in-the-hedges';
+const NEW=()=>({coins:0,open:1,stars:{},who:'sam',own:['sam'],up:{calm:0,pack:0,brave:0,bonus:0},tips:{},set:{vol:50,mus:60,mute:0,speed:1,talk:'all',still:0,pad:0}});
+let S=NEW();
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');S={...S,...o,up:{...S.up,...o.up},set:{...S.set,...o.set},tips:{...o.tips}}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+
+/* The music used to be too quiet at 40%; move anyone still on that old default up to the new one. */
+if(!S.tips.m1){if(S.set.mus===40)S.set.mus=60;S.tips.m1=1}
+/* The lessons for floors 10 and 20 changed, so show them once more. */
+if(!S.tips.v2){delete S.tips[10];delete S.tips[20];S.tips.v2=1}
+
+/* ---------- People ---------- */
+const WHO={
+sam:{n:'Sam',cost:0,c:'#f0432c',c2:'#ff7d5e',l:'#473a78',l2:'#5a4a94',h:'#2a2350',sk:'#d8976a',bg:'#8ed6f5',t:'Poster tube',d:'Every item clears 5% more confusion.'},
+may:{n:'May',cost:40,free:6,c:'#23a98f',c2:'#6fd6c1',l:'#2d3a6e',l2:'#3c4c8c',h:'#1f1a33',sk:'#f0c29c',bg:'#ffc42b',t:'Heavy torch',d:'Sees much further. Her first 6 actions on each floor are free.'},
+anna:{n:'Anna',cost:140,c:'#7a4fd0',c2:'#a78aec',l:'#3a2a5e',l2:'#4b3a78',h:'#e2702a',sk:'#f6d3b8',bg:'#f58fb0',t:'Hockey stick',d:'Hits twice as hard. Every enemy hit adds 5% less confusion.'},
+tom:{n:'Tom',cost:80,free:8,c:'#ffc42b',c2:'#ffe08a',l:'#2d3a6e',l2:'#3c4c8c',h:'#17133d',sk:'#a8693f',bg:'#ff8a6b',t:'Big spanner',d:'Has staff keys: opens one wall on every floor. His first 8 actions are free.'}};
+const UPS={calm:{n:'Deep breaths',d:'3 more free actions at the start of each floor, per level.',p:[30,60,100]},pack:{n:'Large drinks',d:'Cold drinks clear 5% more per level.',p:[25,50,90]},brave:{n:'Padded jacket',d:'Blocks one enemy hit on each floor, per level.',p:[25,50,90]},bonus:{n:'Bigger pockets',d:'Earn 10% more tokens each level.',p:[30,60,100]}};
+/* ---------- Art ---------- */
+const INK='#17133d',WALL='#2f43b8',FLOOR='#ffd6bd',TILE='#f7f5ff',RED='#f0432c',YEL='#ffc42b',SKY='#8ed6f5',TAN='#c88a50',TEAL='#23a98f',PINK='#f58fb0';
+const shade=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r/6}" fill="${INK}" opacity=".22"/>`,O=`stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+/* One figure, dressed four ways. m is the mood: 0 fine, 1 muddled, 2 nearly lost. */
+const body=(k,m=0)=>{const p=WHO[k],tool={
+ sam:`<rect x="97" y="18" width="14" height="86" rx="3" fill="${TAN}"/><path d="M97 30h14M97 92h14" stroke="${TILE}" stroke-width="6"/><rect x="97" y="18" width="14" height="86" rx="3" fill="none"/>`,
+ may:`<path d="M92 14h24l-5 22H97z" fill="${YEL}"/><rect x="97" y="36" width="14" height="62" rx="4" fill="#5d6a8c"/><path d="M97 60h14"/>`,
+ anna:`<path d="M97 104V16h13v70q0 12 18 12v13q-31 2-31-7z" fill="${TILE}"/><path d="M97 30h13M97 44h13" stroke="${RED}"/>`,
+ tom:`<path d="M98 100V44q-12-6-10-22l10 10h11l9-10q3 16-9 22v56z" fill="#b9b4dc"/>`}[k],
+ bag={sam:`<rect x="8" y="54" width="46" height="62" rx="7" fill="${YEL}"/><path d="M8 78h44M20 90h16" fill="none"/><rect x="13" y="34" width="36" height="20" fill="${TAN}"/><path d="M30 34v20" stroke="#f2d3a8" stroke-width="7"/>`,
+ may:`<rect x="12" y="62" width="40" height="48" rx="12" fill="${PINK}"/><path d="M12 84h38" fill="none"/>`,
+ anna:`<rect x="6" y="50" width="48" height="30" rx="4" fill="${TAN}"/><rect x="10" y="80" width="42" height="34" rx="4" fill="${TEAL}"/><path d="M28 50v30" stroke="#f2d3a8" stroke-width="7"/>`,
+ tom:`<rect x="4" y="60" width="50" height="54" rx="5" fill="${RED}"/><path d="M4 76h48M18 60V48h22v12" fill="none"/>`}[k],
+ hair={sam:`<path d="M44 38q-7-34 24-34 27-1 23 27-7-1-12-10-8 8-27 7-1 6-3 12z" fill="${p.h}"/>`,
+ may:`<path d="M42 58Q38 4 68 4q29 0 24 30-8-4-11-13-8 8-26 8 0 18-2 30-7 4-11-1z" fill="${p.h}"/>`,
+ anna:`<path d="M45 36Q42 6 68 6q26 0 23 26-12-2-20-12-7 10-21 10-1 4-5 6z" fill="${p.h}"/><path d="M46 18q-18-6-22 10 2 16-4 24 18 2 24-18z" fill="${p.h}"/>`,
+ tom:`<path d="M47 26Q45 1 68 1t22 21z" fill="${p.c}"/><path d="M45 26q24-12 56-4l1 6q-30-6-55 2z" fill="${TILE}"/>`}[k],
+ beard=k==='tom'?`<path d="M50 38q2 20 18 20 15-1 16-20-4 6-16 6t-18-6z" fill="${p.h}" ${O}/>`:'';
+ return`${shade(66,172,40)}<g ${O}><path d="M50 112l-12 46h17l17-42z" fill="${p.l}"/><path d="M66 112l16 46h17l-9-50z" fill="${p.l2}"/><path d="M35 156h21v14H28q0-9 7-14z" fill="${TILE}"/><path d="M81 156h19q12 5 12 14H81z" fill="${TILE}"/>${bag}<path d="M43 66q22-12 45 0l5 52q-27 8-53 0z" fill="${p.c}"/><path d="M41 97h50l1 11H40z" fill="${TILE}" stroke-width="4"/><path d="M66 62v34" fill="none" stroke-width="4"/><path d="M54 60l12 10 13-10-2-8H57z" fill="${p.c2}"/><g transform="rotate(24 104 84)">${tool}</g><path d="M78 68q8-4 12 2l16 22-11 10-19-20z" fill="${p.c}"/><circle cx="101" cy="97" r="7.5" fill="${p.sk}"/><path d="M48 28q0-17 19-17t19 17q0 25-18 27-18-1-20-27z" fill="${p.sk}"/></g>${beard}<g ${O}>${hair}</g>${face(m,k)}`};
+/* Faces. 0, 1 and 2 follow confusion; the named ones show for a moment after something happens. */
+function face(m,k){const mc=k==='tom'?TILE:INK,L=(d,w=3.8)=>`<path d="${d}" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,M=(d,w=3.8)=>`<path d="${d}" stroke="${mc}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+ eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.8" fill="#fff" stroke="${INK}" stroke-width="2.6"/><circle cx="${x}" cy="${y}" r="2" fill="${INK}"/>`,
+ blush='<ellipse cx="56" cy="43" rx="4.5" ry="3" fill="#f0432c" opacity=".35"/><ellipse cx="83" cy="42" rx="4.5" ry="3" fill="#f0432c" opacity=".35"/>',
+ drop=`<path d="M90 20q-5 7 0 10 5-3 0-10z" fill="#8ed6f5" stroke="${INK}" stroke-width="2.5"/>`;
+ return({0:L('M63 33v6M78 33v6M58 27l8-1M75 26l8 2')+M('M67 47q5 2 9-1'),
+ 1:L('M63 33v6M78 33v6M57 28l8-4M76 24l8 4')+M('M65 48q3-3 6 0t6 0'),
+ 2:L('M59 31l8 8M67 31l-8 8M75 31l8 8M83 31l-8 8')+M('M65 49q5-5 11 0'),
+ happy:L('M59 36q4-4 8 0M74 36q4-4 8 0')+L('M58 27l8-1M75 26l8 1')+M('M64 45q6 5 12 0'),
+ shock:L('M58 25l8-3M75 22l8 3')+`<circle cx="63" cy="36" r="3" fill="${INK}"/><circle cx="78" cy="36" r="3" fill="${INK}"/><ellipse cx="70" cy="48" rx="2.300" ry="3" fill="${INK}" stroke="${mc}" stroke-width="${mc===TILE?2:0}"/>`,
+ hurt:L('M58 31l7 4-7 4M84 31l-7 4 7 4')+L('M57 27l9 2M85 27l-9 2')+M('M62 48l3-3 3 3 3-3 3 3 3-3 3 3',3.4),
+ fierce:L('M63 34v5M78 34v5',4.2)+L('M57 28l9 2.500M85 28l-9 2.500',4.2)+M('M65 47.500h11',4)}[m]??'')}
+
+const swirl=(c,o)=>`<g class="sw" opacity="${o}"><path d="M50 2a12 12 0 1 1-12 12 8 8 0 1 1 8 8" transform="translate(0 -32)" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/></g>`;
+const inTile=(s,x,y,w,vw,vh)=>`<svg x="${x}" y="${y}" width="${w}" height="${w*vh/vw}" viewBox="-10 -6 ${vw} ${vh}" overflow="visible">${s}</svg>`;
+const BOT=`${shade(72,140,56)}<g ${O}><path d="M14 136l6-20h24l6 20zM94 136l6-20h24l6 20z" fill="${PINK}"/><path d="M24 122v12M36 122v12M106 122v12M118 122v12" stroke-width="3.4"/><path d="M22 68L4 44M122 68l16-30" fill="none" stroke-width="9"/><path d="M-6 46l16-14 8 10-16 14z" fill="${YEL}"/><path d="M126 26l22 10-4 10-22-10z" fill="${YEL}"/><path d="M28 44h88l10 74H18z" fill="${SKY}"/><path d="M20 102h104l2 16H18z" fill="${TILE}"/><path d="M36 44q2-22 36-22t36 22z" fill="${TILE}"/><path d="M72 22V8" fill="none"/><circle cx="72" cy="6" r="7" fill="${RED}"/><rect x="34" y="54" width="76" height="32" rx="9" fill="${INK}"/></g><path d="M46 64l16 7-16 7zM98 64l-16 7 16 7z" fill="#ff6a52"/><path d="M54 110h36" stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/>`;
+const TGATE=`${shade(60,112,54)}<g ${O}><path d="M28 50l32 10-4 12 6 10-6 12-28 6zM92 50l-26 8 4 12-6 12 5 12 23 8z" fill="${RED}"/><rect x="4" y="22" width="28" height="90" rx="7" fill="#b9b4dc"/><rect x="88" y="22" width="28" height="90" rx="7" fill="#b9b4dc"/><path d="M4 42h28M88 42h28"/><path d="M10 28h16v8H10zM94 28h16v8H94z" fill="${YEL}" stroke-width="3"/><path d="M12 56h12M96 56h12"/></g>`;
+const DRONE=`${shade(60,118,26)}<g ${O}><path d="M48 70h24v34l-6-5-6 5-6-5-6 5z" fill="${TILE}"/><path d="M54 80h12M54 89h12" stroke-width="3"/><path d="M34 42L18 24M86 42l16-18" stroke-width="8"/><ellipse cx="18" cy="20" rx="24" ry="6" fill="${TILE}"/><ellipse cx="102" cy="20" rx="24" ry="6" fill="${TILE}"/><rect x="28" y="32" width="64" height="42" rx="12" fill="${YEL}"/><circle cx="60" cy="53" r="14" fill="${INK}"/></g><circle cx="60" cy="53" r="6.5" fill="#ff6a52"/><circle cx="80" cy="42" r="4" fill="${RED}"/>`;
+const BIG=`${shade(75,168,66)}<g ${O}><path d="M22 92Q-6 96-2 126M128 92q28 4 24 34" fill="none" stroke-width="10"/><circle cx="-2" cy="130" r="9" fill="${YEL}"/><circle cx="152" cy="130" r="9" fill="${YEL}"/><path d="M26 160v8h22v-8M102 160v8h22v-8" fill="#5d6a8c"/><rect x="16" y="14" width="118" height="148" rx="9" fill="${TEAL}"/><path d="M16 38h118V23q0-9-9-9H25q-9 0-9 9z" fill="${YEL}"/><rect x="30" y="50" width="90" height="48" rx="6" fill="${INK}"/><path d="M30 112h34v14H30z" fill="${TILE}"/><circle cx="104" cy="118" r="11" fill="${RED}"/><path d="M104 113v10" stroke-width="4"/><path d="M50 138h50v10H50z" fill="${INK}"/><path d="M56 144h38v26l-6-5-6 5-7-5-7 5-6-5-6 5z" fill="${TILE}"/><path d="M64 154h22" stroke-width="3"/></g><path d="M42 62l22 10-22 9zM108 62L86 72l22 9z" fill="#ff6a52"/><path d="M50 90h50" stroke="#ff6a52" stroke-width="4" stroke-dasharray="6 5"/><text x="75" y="33" text-anchor="middle" font-size="17" fill="${INK}" class="tx">Tickets</text>`;
+/* Each enemy: its drawing in a tile, and where its health marks sit. */
+const ART={g:inTile(BOT,-2,-9,104,164,156),h:inTile(TGATE,0,2,100,140,126),w:inTile(DRONE,4,-14,92,140,130),B:inTile(BIG,-17,-50,134,176,186)},PIP={g:-28,h:0,w:-22,B:-68};
+const ITEM={
+coin:`${shade(50,76,16)}<circle cx="50" cy="52" r="19" fill="${YEL}" ${O}/><path d="M43 47h14M50 47v13" ${O}/>`,
+water:`${shade(50,86,19)}<rect x="34" y="24" width="32" height="58" rx="7" fill="${TEAL}" ${O}/><path d="M36.500 42h27v20h-27z" fill="${TILE}"/><path d="M43 24h14" stroke="${TILE}" stroke-width="5"/><path d="M50 45q-6 8 0 12 6-4 0-12" fill="${SKY}" stroke="${INK}" stroke-width="2.500"/>`,
+map:`${shade(50,80,28)}<path d="M20 32l20-8 20 8 20-8v42l-20 8-20-8-20 8z" fill="${TILE}" ${O}/><path d="M40 24v42M60 32v42" stroke="${INK}" stroke-width="3"/><path d="M27 58l14-11 14 11 18-16" stroke="${RED}" stroke-width="6" fill="none"/>`,
+berry:`${shade(50,74,20)}<path d="M18 40l14 8v10l-14 8zM82 40l-14 8v10l14 8z" fill="${PINK}" ${O}/><circle cx="50" cy="53" r="19" fill="${TILE}" ${O}/><path d="M42 41q16 8 12 28" stroke="${RED}" stroke-width="6" fill="none"/>`,
+compass:`${shade(50,84,26)}<path d="M26 56q-4-34 24-34t24 34" fill="none" stroke="${INK}" stroke-width="14"/><path d="M26 56q-4-34 24-34t24 34" fill="none" stroke="${RED}" stroke-width="5"/><rect x="17" y="50" width="19" height="29" rx="8" fill="${RED}" ${O}/><rect x="64" y="50" width="19" height="29" rx="8" fill="${RED}" ${O}/>`};
+const BOX=`${shade(50,90,38)}<g ${O}><rect x="14" y="16" width="72" height="70" rx="5" fill="${TAN}"/><path d="M14 34h72" fill="none"/><path d="M42 16h16v30H42z" fill="#f2d3a8" stroke-width="4"/><path d="M24 62h20v14H24z" fill="${TILE}" stroke-width="4"/></g>`;
+const EXIT=`<g ${O}><path d="M0-22h100v116H0z" fill="${RED}"/><path d="M0 74h100v20H0z" fill="#b8241a"/><path d="M16-4h68v98H16z" fill="#fff3b8"/><path d="M16-4h12v98H16zM72-4h12v98H72z" fill="#ff8a6b"/></g><path d="M38 92V34q0-14 12-14t12 14v58" fill="none" stroke="#e8b93a" stroke-width="5"/><g id="lk" ${O}><path d="M16-4h34v98H16zM50-4h34v98H50z" fill="#ff8a6b"/><path d="M24 8h18v26H24zM58 8h18v26H58z" fill="${SKY}"/><rect x="35" y="50" width="30" height="24" rx="4" fill="${YEL}"/><path d="M41 50v-7a9 9 0 0 1 18 0v7" fill="none"/></g><rect x="-6" y="-46" width="112" height="30" rx="5" fill="${INK}" stroke="${YEL}" stroke-width="4"/><text x="50" y="-24" text-anchor="middle" font-size="20" fill="${YEL}" class="tx">Last train</text>`;
+const wall=i=>!pas(i),hasFace=i=>{const y=Math.floor(i/M.n);return y<M.n-1&&wall(i)&&M.g[i+M.n]!=='#'};
+function tileArt(i){const x=i%M.n,y=Math.floor(i/M.n),h=(x*7+y*13+M.f*5)%11;
+ if(wall(i)){let s=`<rect width="101" height="101" fill="${WALL}"/>`;if(!hasFace(i))return s;
+  s+=`<rect y="50" width="101" height="51" fill="${TILE}"/><path d="M0 62h101M0 74h101M12 50v12M37 50v12M62 50v12M87 50v12M0 62v12M25 62v12M50 62v12M75 62v12M12 74v12M37 74v12M62 74v12M87 74v12" stroke="#c9c6e6" stroke-width="2" fill="none"/><rect y="86" width="101" height="15" fill="${RED}"/><path d="M0 50h101${x&&wall(i-1)&&!hasFace(i-1)?'M2 50v51':''}${x<M.n-1&&wall(i+1)&&!hasFace(i+1)?'M99 50v51':''}" stroke="${INK}" stroke-width="5" fill="none"/>`;
+  if(h===3||h===7){const L=h===3;s+=`<path d="M24 40v10M76 40v10" ${O}/><rect x="6" y="50" width="88" height="34" rx="4" fill="${YEL}" ${O}/><text x="${L?60:40}" y="74" text-anchor="middle" font-size="22" fill="${INK}" class="tx">Exit</text><path d="${L?'M24 58l-9 9 9 9M15 67h17':'M76 58l9 9-9 9M85 67H68'}" fill="none" ${O}/>`}
+  else if(h===1)s+=`<rect x="30" y="54" width="36" height="28" fill="${SKY}" stroke="${INK}" stroke-width="4"/><path d="M34 80l10-14 7 8 5-5 7 11z" fill="${WALL}"/>`;
+  else if(h===9)s+=`<rect x="20" y="54" width="26" height="28" fill="${PINK}" stroke="${INK}" stroke-width="4"/><rect x="54" y="54" width="32" height="28" fill="${YEL}" stroke="${INK}" stroke-width="4"/><circle cx="70" cy="68" r="7" fill="${RED}"/>`;
+  return s}
+ const W=j=>j<0||wall(j),N=W(y?i-M.n:-1),Sd=W(y<M.n-1?i+M.n:-1),Lf=W(x?i-1:-1),Rt=W(x<M.n-1?i+1:-1);
+ let s=`<rect width="101" height="101" fill="${FLOOR}"/><path d="M50 0v101M0 50h101M0 0h101M0 0v101" stroke="#f3c0a3" stroke-width="2" fill="none"/>`;
+ if(N)s+=`<rect width="101" height="14" fill="${INK}" opacity=".16"/>`;
+ if(i===M.s)s+=`<path d="M14 20h72v16H14zM14 42h72v16H14zM14 64h72v16H14z" fill="${YEL}" stroke="${INK}" stroke-width="4"/>`;
+ const tr=M.trail.indexOf(i);if(tr>=0){const c=j=>[(j%M.n-x)*50+50,(Math.floor(j/M.n)-y)*50+54],w=M.foes.find(q=>q.w).k==='w';s+=[M.trail[tr-1],M.trail[tr+1]].filter(j=>j!=null).map((j,e)=>{const[a,b]=c(j),v=a===50;if(w)return`<path d="M${(a+50)/2-9} ${(b+54)/2-6}l17-5 4 11-17 5z" fill="${TILE}" stroke="${INK}" stroke-width="3"/>`;const mx=(a+50)/2,my=(b+54)/2;return`<path d="M50 54Q${(50+mx)/2+(v?12:0)} ${(54+my)/2+(v?0:12)} ${mx} ${my}T${a} ${b}" stroke="#63bfe6" stroke-width="11" fill="none" stroke-linecap="round"/>`}).join('')}
+ if(M.dit.includes(i))s+=G.fill.includes(i)?`<rect x="8" y="10" width="84" height="80" rx="4" fill="${TAN}" ${O}/><path d="M10 37h80M10 63h80" stroke="${INK}" stroke-width="4"/>`:`<rect x="6" y="6" width="88" height="88" rx="4" fill="${INK}"/><path d="M6 30h88M6 72h88" stroke="#8d88b8" stroke-width="7"/><path d="M20 20v62M42 20v62M64 20v62M84 20v62" stroke="#5a4a94" stroke-width="7"/><path d="M6 30h88M6 72h88" stroke="#b9b4dc" stroke-width="4"/><path d="M6 8h88" stroke="${YEL}" stroke-width="6" stroke-dasharray="10 8"/>`;
+ if(G.cut===i)s+=`<path d="M3 0v101M98 0v101" stroke="${TAN}" stroke-width="12"/>`;
+ return s+`<path d="${(N?'M0 2.5h101':'')+(Sd?'M0 98.5h101':'')+(Lf?'M2.5 0v101':'')+(Rt?'M98.5 0v101':'')||'M0 0'}" stroke="${INK}" stroke-width="5" stroke-linecap="square" fill="none"/>`}
+const dark=i=>`<rect width="101" height="101" fill="#221d57"/>${(i*37)%5===1?'<rect x="34" y="46" width="32" height="7" rx="3" fill="#3a3480"/>':''}`;
+
+/* ---------- Enemies ---------- */
+/* How many tiles away each enemy notices somebody, counted along the paths, and how many actions it follows for. */
+const RNG=(k,f)=>k==='h'?(f<16?2:3):k==='g'?(f<11?3:f<16?4:5):k==='w'?(f<11?3:f<16?5:6):99,FOLLOW=6;
+const E={g:{n:'robot',hp:2,dmg:5,v:1},h:{n:'gate',hp:3,dmg:10,v:.5},w:{n:'drone',hp:1,dmg:5,v:2},B:{n:'big machine',hp:6,dmg:10,v:1}};
+
+/* ---------- Making a floor. The same number always gives the same maze. ---------- */
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const SIZE=[0,7,7,7,7,9,9,9,9,9,9,9,9,11,11,11,11,11,13,13,11];
+const FOES=['','','','','g','g','gg','h','gh','wgh','B','g','gh','wg','wgh','wwg','whgg','wwhg','wwhhg','wwwhhg','Bww'];
+const SEED=[0,396359,7023434,10764454,4969632,19527428,115827790,2054976,58432895,80273038,666371,5925535,160310719,34511358,8656477,52430638,10034313,57651276,7996325,10733156,1680650];
+/* Confusion always moves in steps of 5: three walking actions add 5% on every floor. */
+const PACE=3;
+const make=f=>build(f,SEED[f]||1);
+function build(f,seed){const R=rng(seed),n=SIZE[f],I=(x,y)=>y*n+x,g=Array(n*n).fill('#'),pick=a=>a[Math.floor(R()*a.length)],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const XY=i=>[i%n,Math.floor(i/n)],nb=i=>{const[x,y]=XY(i);return D.map(([a,b])=>x+a>=0&&x+a<n&&y+b>=0&&y+b<n?I(x+a,y+b):-1)};
+ const st=[I(1,n-2)];g[st[0]]='.';while(st.length){const[x,y]=XY(st[st.length-1]),o=D.filter(([a,b])=>x+2*a>0&&x+2*a<n&&y+2*b>0&&y+2*b<n&&g[I(x+2*a,y+2*b)]==='#');if(!o.length){st.pop();continue}const[a,b]=pick(o);g[I(x+a,y+b)]=g[I(x+2*a,y+2*b)]='.';st.push(I(x+2*a,y+2*b))}
+ const loops=f<4?0:f%10===0?n:f<6||FOES[f].length<2?Math.floor(n/4):Math.floor(n*.6);for(let k=0;k<loops;k++){const x=1+Math.floor(R()*(n-2)),y=1+Math.floor(R()*(n-2));if((x+y)%2&&g[I(x,y)]==='#')g[I(x,y)]='.'}
+ const open=i=>i>=0&&g[i]!=='#',far=a=>{const d={[a]:0},p={},q=[a];while(q.length){const c=q.shift();for(const t of nb(c))if(open(t)&&!(t in d)){d[t]=d[c]+1;p[t]=c;q.push(t)}}return{d,p}};
+ const s=I(1,n-2),{d,p}=far(s),deg=i=>nb(i).filter(open).length,cells=g.map((c,i)=>c==='.'?i:-1).filter(i=>i>=0&&i!==s);
+ const ends=cells.filter(i=>deg(i)===1).sort((a,b)=>d[b]-d[a]);if(ends.length<(f<5||f%10===0?2:3))return null;const x=ends[0];const way=[x];while(way[0]!==s)way.unshift(p[way[0]]);
+ if(way.length<(f<5?7:f%10===0?9:n*1.4))return null;
+ /* boxes and ditches: the box always stands in a straight corridor just before its ditch */
+ const box=[],dit=[];if(f>10&&f<20){const runs=[],ok=i=>i!==s&&i!==x&&deg(i)===2;const add=w=>{for(let i=1;i<w.length-3;i++){const[a,b,c]=[w[i],w[i+1],w[i+2]];if(c-b===b-a&&ok(b)&&ok(c))runs.push([a,b,c])}};add(way);const main=runs.length;if(!main)return null;
+  for(const e of ends.slice(1,8)){const w=[e];while(w[0]!==s)w.unshift(p[w[0]]);add(w.concat([-9,-9]))}
+  const want=f<14?1:f<18?2:3,used=new Set();for(const[a,b,c]of[runs[Math.floor(R()*main)],...shuf(runs.slice(main))]){if(dit.length>=want||[a,b,c].some(i=>used.has(i)))continue;[a,b,c].forEach(i=>used.add(i));box.push(b);dit.push(c)}}
+ /* every dead end holds something */
+ const it={},rest=shuf(ends.slice(1)),need=[],free=i=>i!==x&&!it[i]&&!box.includes(i)&&!dit.includes(i);let nc=f<4?2:f<11?3:f<16?4:5;if(f>1)need.push('water');if(f>2)need.push('map');if(f>4)need.push('compass');if(f>7)need.push('water');if(f>15)need.push('water');
+ const bag=[];for(let k=0;k<Math.max(need.length,nc);k++){if(k<nc)bag.push('coin');if(need[k])bag.push(need[k])}
+ rest.forEach(e=>{it[e]=bag.shift()||'berry'});const mids=shuf(cells.filter(i=>free(i)&&d[i]>2));for(const i of mids){if(!bag.length)break;it[i]=bag.shift()}
+ /* enemies walk up and down a short stretch until somebody comes near */
+ const foes=[],taken=new Set();let trail=[],list=[...FOES[f]];
+ /* with two or more enemies, one of them wanders along a longer fixed route */
+ if(f>5&&list.length>1){const k=list.includes('g')?'g':'w',ok=i=>open(i)&&i!==x&&i!==s&&d[i]>3&&!box.includes(i)&&!dit.includes(i),c=shuf(cells.filter(i=>ok(i)&&d[i]>RNG(k,f)+1));list.splice(list.indexOf(k),1);
+  for(const a of c.slice(0,12)){const e={[a]:0},b={},q=[a];while(q.length){const u=q.shift();for(const t of nb(u))if(ok(t)&&!(t in e)){e[t]=e[u]+1;b[t]=u;q.push(t)}}const far=shuf(Object.keys(e).map(Number).filter(i=>e[i]>5&&e[i]<11))[0];if(far==null)continue;const w=[far];while(w[0]!==a)w.unshift(b[w[0]]);if(w.filter(i=>way.includes(i)).length<3)continue;trail=w;break}
+  if(!trail.length)return null;trail.forEach(i=>taken.add(i));foes.push({k,r:trail,w:1,i:0,s:1,at:trail[0],hp:E[k].hp,rdy:0,ch:0,rest:0})}
+ for(const k of list){const near=k==='B'?6:Math.max(4,RNG(k,f)+1),c=shuf(cells.filter(i=>free(i)&&d[i]>near&&!taken.has(i)));const on=foes.length%2?c:[...c.filter(i=>way.includes(i)),...c];const a=on[0];if(a==null)return null;const r=[a];while(r.length<3){const t=nb(r[r.length-1]).find(t=>open(t)&&!r.includes(t)&&t!==x&&d[t]>3&&!box.includes(t)&&!dit.includes(t));if(t==null)break;r.push(t)}r.forEach(i=>[i,...nb(i)].forEach(t=>taken.add(t)));foes.push({k,r,i:0,s:1,at:a,hp:k==='B'?(f===10?6:8):E[k].hp,rdy:0,ch:0,rest:0})}
+ 
+ return{f,n,g:g.join(''),s,x,box,dit,it,foes,trail,boss:FOES[f].includes('B'),pace:PACE,short:way.length-1}}
+function look(m,i,r,hit){const{n}=m,X=i%n,Y=Math.floor(i/n),on=(x,y)=>{if(x>=0&&y>=0&&x<n&&y<n)hit(y*n+x)};for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)on(X+a,Y+b);
+ for(const[a,b]of D)for(let k=1;k<=r;k++){const x=X+a*k,y=Y+b*k;if(x<0||y<0||x>=n||y>=n||m.g[y*n+x]==='#')break;on(x,y);on(x+b,y+a);on(x-b,y-a);on(x+a,y+b)}}
+
+/* ---------- Playing ---------- */
+let G,M,snd=0,ac=null,auto=[],tm=0;
+const me=()=>WHO[S.who],pas=i=>i>=0&&(M.g[i]!=='#'||G.cut===i),nbs=i=>{const x=i%M.n,y=Math.floor(i/M.n);return D.map(([a,b])=>x+a>=0&&x+a<M.n&&y+b>=0&&y+b<M.n?(y+b)*M.n+x+a:-1)},dit=i=>M.dit.includes(i)&&!G.fill.includes(i);
+/* Said once, the first time somebody reaches that floor. All of them are also in How to play. */
+const TIPS={1:'Find the last train. Don\'t trust the exit signs.',2:'Cold drinks clear my head. Check the dead ends.',3:'A station map would light up more of this place.',4:'A cleaning robot. Within 3 tiles, it follows me.',5:'Headphones! They make my next 8 actions free.',6:'Wet floor. A robot wanders along here.',7:'Ticket gates. Tough, slow and short-sighted.',8:'Past 50% confused, I lose sight of far paths.',9:'A ticket drone. I can\'t outrun it, but one hit drops it.',10:'That machine guards the train. I can beat it, or find 3 tokens and buy a ticket.',11:'Push the crate into the gap to get across.',12:'A crate would flatten a robot nicely.',13:'Drones spot me from 5 tiles away now.',15:'Bigger station. The arrow points to the train.',16:'From here, they all see one tile further.',18:'So many machines. I don\'t have to fight them all.',20:'The big machine again, with drones. 3 tokens still buy a ticket.'};
+/* Somebody says something. imp = 1 is important, so it still shows when only important bubbles are on. */
+const say=(t,imp=0)=>{G.say=t;G.imp=imp;G.t=Date.now()};
+function start(f){clearTimeout(tm);auto=[];M=make(f);G={v:6,f,at:M.s,conf:0,seen:[],vis:[M.s],it:{...M.it},box:M.box.slice(),fill:[],foes:M.foes.map(g=>({...g})),free:(me().free||0)+3*S.up.calm,guard:S.up.brave,tick:0,coins:0,got:0,all:Object.values(M.it).filter(i=>i==='coin').length,steps:0,cut:null,pow:S.who==='tom'?1:0,arm:0,done:'',say:'',imp:0};if(TIPS[f]&&!S.tips[f]){say(M.boss&&S.who==='tom'?'That machine guards the train, but my staff keys open its doors.':TIPS[f],1);G.lesson=1}see();layout();draw();hide()}
+function see(){const s=new Set(G.seen);look({...M,g:G.cut==null?M.g:M.g.slice(0,G.cut)+'.'+M.g.slice(G.cut+1)},G.at,S.who==='may'?7:3,i=>s.add(i));G.seen=[...s]}
+const stage=()=>G.conf>=80?2:G.conf>=50?1:0;
+function calm(n,t){const v=n+(S.who==='sam'?5:0);G.conf=Math.max(0,G.conf-v);pop('-'+v+'%','#0d6b59');say(t);feel('happy')}
+function scare(n,t){G.conf+=n;pop('+'+n+'%','#c22a10');say(t);feel('hurt');auto=[];jolt()}
+/* Walking, pushing and waiting fill the step dots; a full row adds 5%. A swing adds 5% straight away. */
+function act(){G.steps++;if(G.free>0)G.free--;else if(++G.tick>=M.pace){G.tick=0;G.conf+=5;if(!S.tips.c){S.tips.c=1;save();say('Every 3 steps, I get 5% more confused.',1)}}}
+function effort(){G.steps++;if(G.free>0)G.free--;else{G.conf+=5;pop('+5%','#c22a10')}}
+const foeAt=i=>G.foes.find(q=>q.at===i&&q.hp>0),guarded=()=>M.boss&&G.foes.some(q=>q.k==='B'&&q.hp>0),FARE=3,fare=()=>G.coins>=FARE,locked=()=>guarded()&&!fare()&&!G.pow;
+function down(q,t){q.hp=0;feel('happy');const c=q.k==='B'?10:1;G.coins+=c;pop('+'+c,'#8a5a00',q.at);say(t);enough();beep(760,.15)}
+/* Says so once, as soon as there is enough for a ticket. */
+function enough(){if(guarded()&&fare()&&!G.told&&!G.pow){G.told=1;feel('happy');say('That\'s enough for a ticket. The train will let me on!',1)}}
+function swing(q){const n=S.who==='anna'?2:1;q.hp-=n;q.hit=G.steps+1;effort();feel('fierce',1300);beep(220,.07);lunge(q.at);if(q.hp<=0)down(q,q.k==='B'?'Out of order. The train is open!':pick2(q,['Switched off.','That one\'s done.','Shift over.']));else{pop('Clang!',INK,q.at)}}
+/* Enemies take their turn after every action. One that is next to you gets ready first (!), then strikes. */
+function turn(){for(const q of G.foes){if(q.hp<=0)continue;const e=E[q.k],near=()=>nbs(q.at).includes(G.at),free=i=>pas(i)&&!dit(i)&&!G.box.includes(i)&&i!==G.at&&i!==M.x&&!foeAt(i),go1=w=>{if(w&&free(w[0]))q.at=w[0]};
+  const hit=()=>{q.rdy=0;if(G.guard>0){G.guard--;say('Good thing this jacket is padded.');pop('Blocked','#0d6b59');halt();return}scare(Math.max(0,e.dmg-(S.who==='anna'?5:0)),{g:'Ugh. Soap in my eyes.',h:'Ow! It snapped shut on me.',w:'That flash! I can\'t see.',B:'Everything is spinning.'}[q.k]);yell(q,{g:'Scrub!',h:'Snap!',w:'Flash!',B:'No refunds!'}[q.k]);beep(130,.2);halt()},ready=()=>{q.rdy=1;halt();feel('shock');if(!S.tips.r){S.tips.r=1;save();say('It\'s about to strike. Hit it or step back!',1)}};
+  if(near()){if(q.rdy)hit();else{ready();if(q.k!=='B'&&!q.ch)q.ch=FOLLOW}continue}
+  /* a wasp that was about to sting is too fast to simply walk away from */
+  if(q.rdy&&q.k==='w'){go1(way(q.at,G.at));if(near()){hit();continue}}
+  q.rdy=0;const w=way(q.at,G.at),n=e.v===.5?G.steps%2:e.v;
+  if(q.k==='B'||q.ch>0){if(q.k!=='B'&&--q.ch<=0){q.rest=FOLLOW;if(G.seen.includes(q.at)){yell(q,'...');say('It gave up on me.')}continue}let k=0;while(k<n&&!near()){go1(way(q.at,G.at));k++}if(k<n&&near())ready();continue}
+  if(q.rest>0)q.rest--;else if(w&&w.length<=RNG(q.k,M.f)){q.ch=FOLLOW;halt();if(G.seen.includes(q.at)){yell(q,{g:'Mess detected!',h:'Ticket, please!',w:'Smile!'}[q.k]);feel('shock');say(`That ${e.n} has spotted me!`,1)}else say('Something just noticed me.',1);feel('shock');beep(330,.12);continue}
+  if(e.v===.5&&!n)continue;const j=q.r.indexOf(q.at);if(j<0){let b=null;for(const t of q.r){const p=way(q.at,t);if(p&&(!b||p.length<b.length))b=p}go1(b)}else{if(j+q.s<0||j+q.s>=q.r.length)q.s*=-1;const t=q.r[j+q.s];if(t!=null&&free(t))q.at=t}}}
+const halt=()=>{auto=[];G.keep=[]};
+/* Standing still also counts as one action. */
+function wait(){if(G.done)return;halt();clearTimeout(tm);hush();act();turn();if(!over())draw()}
+function way(a,b){const p={[a]:a},q=[a];while(q.length){const u=q.shift();if(u===b)break;for(const t of nbs(u))if(t>=0&&!(t in p)&&pas(t)&&!dit(t)&&!G.box.includes(t)){p[t]=u;q.push(t)}}if(!(b in p)||a===b)return null;const r=[b];while(p[r[0]]!==a)r.unshift(p[r[0]]);return r}
+const over=()=>{if(G.conf>=100){G.conf=100;lose();return true}return false};
+function jolt(){const e=$('b');e.classList.remove('shake');e.getBoundingClientRect();e.classList.add('shake')}
+function step(k){if(G.done)return 0;const t=nbs(G.at)[k],bi=G.box.indexOf(t);
+ if(t<0)return 0;hush();
+ if(!pas(t)){const x=t%M.n,y=Math.floor(t/M.n);if(G.arm&&x>0&&y>0&&x<M.n-1&&y<M.n-1){G.cut=t;G.arm=0;G.pow=0;say('Staff door. After you.');beep(120,.2);jolt()}else{auto=[];if(G.arm)say('No door in that wall. Try another.',1);draw();return 0}}
+ if(dit(t)){auto=[];say('Too wide to jump. A crate would fill it.',1);draw();return 0}
+  const q=foeAt(t);if(q){auto=[];G.keep=[];swing(q);turn();if(!over())draw();return 0}
+ if(t===M.x&&locked()){auto=[];say(`Locked. I need to beat that machine, or find ${FARE} tokens for a ticket.`,1);draw();return 0}
+ if(stage()===2&&Math.random()<.17&&!G.foes.some(q=>q.hp>0&&nbs(q.at).includes(G.at))){auto=[];say(pick(['Sorry, which way?','Was it left? I\'ve been here before.','All these tunnels look the same.']),1);pop('?','#6a2fa0');draw();return 0}
+ if(bi>=0){const n=nbs(t)[k];beep(150,.08);if(n>=0&&dit(n)){G.box.splice(bi,1);G.fill.push(n);say('It fits. We can cross.')}
+  else if(n>=0&&foeAt(n)){const q=foeAt(n);if(q.k==='B'){q.hp-=3;G.box.splice(bi,1);if(q.hp<=0)down(q,'Crushed it. The train is open!')}else{down(q,'Flattened.');if(G.it[n]||n===M.s)G.box.splice(bi,1);else G.box[bi]=n}}
+  else if(n>=0&&pas(n)&&!G.box.includes(n)&&n!==M.x&&n!==M.s&&!G.it[n])G.box[bi]=n;
+  else if(M.dit.some(d=>!G.fill.includes(d)&&nbs(d).includes(t))){auto=[];say('Stuck. Try the other side.',1);draw();return 0}
+  else{G.box.splice(bi,1);const c=Math.random()<.6?2:0;G.coins+=c;if(c)feel('happy');say(c?'It broke open. Two tokens!':'It broke open. Just old timetables.')}}
+ G.at=t;act();if(!G.vis.includes(t))G.vis.push(t);
+ const i=G.it[t];if(i){delete G.it[t];auto=[];if(i==='coin'){G.coins++;G.got++;pop('+1','#8a5a00');feel('happy');enough();beep(880,.06);auto=G.keep||[]}if(i==='water')calm(20+5*S.up.pack,'Cold drink. Much better.');if(i==='berry')calm(5,'A mint. Slightly better.');if(i==='compass'){G.free+=8;calm(5,'Quiet at last. 8 free actions.')}
+  if(i==='map'){calm(10,'Now I can see where I\'m going.');const x=t%M.n,y=Math.floor(t/M.n),s=new Set(G.seen);for(let a=-4;a<5;a++)for(let b=-4;b<5;b++)if(x+a>=0&&x+a<M.n&&y+b>=0&&y+b<M.n)s.add((y+b)*M.n+x+a);G.seen=[...s]}if(i!=='coin')beep(620,.15)}
+ see();
+ if(t===M.x){if(guarded()){if(G.pow){G.pow=0;G.in='keys'}else{G.coins-=FARE;G.in='ticket'}}return win()}
+ const seenFoes=G.foes.filter(q=>q.hp>0&&q.up).length;turn();for(const q of G.foes)if(q.hp>0&&G.seen.includes(q.at))q.up=1;if(G.foes.filter(q=>q.hp>0&&q.up).length>seenFoes||(t===M.x&&0)){auto=[];G.keep=[]}
+ if(over())return 0;draw();return 1}
+/* Moving clears the bubble, but important lines stay long enough to read. */
+function hush(){G.act=(G.act||0)+1;if(G.lesson){G.lesson=0;S.tips[G.f]=1;save();G.t=Date.now();const x=G.say;clearTimeout(bt);bt=setTimeout(()=>{if(G.say===x){G.say='';talk()}},2600)}else if(!G.imp||Date.now()-G.t>2600)G.say=''}
+const pick2=(q,a)=>a[(q.at+G.f)%a.length];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+/* Shortest route over ground you can see. */
+function route(a,b,any){const c={[a]:0},p={},q=[a],ok=i=>pas(i)&&!dit(i)&&(i===b||!G.box.includes(i))&&(any||G.seen.includes(i));while(q.length){q.sort((x,y)=>c[x]-c[y]);const u=q.shift();if(u===b)break;for(const t of nbs(u))if(t>=0&&ok(t)){const v=c[u]+(foeAt(t)&&t!==b?9:1);if(!(t in c)||v<c[t]){c[t]=v;p[t]=u;q.push(t)}}}if(!(b in p))return null;const r=[b];while(p[r[0]]!==a)r.unshift(p[r[0]]);return r}
+function go(){clearTimeout(tm);if(!auto.length||G.done)return;const t=auto[0],k=nbs(G.at).indexOf(t);if(k<0){auto=[];return}const r=auto.slice(1);G.keep=r;auto=r;if(step(k)&&auto.length&&!G.done)tm=setTimeout(go,[240,175,105][S.set.speed]);else if(!G.done)auto=[]}
+function tap(i){if(G.done)return;auto=[];clearTimeout(tm);if(i===G.at&&M.foes.length&&!G.arm)return wait();const k=nbs(G.at).indexOf(i);if(k>=0&&(G.arm||foeAt(i)||G.box.includes(i)||dit(i)||!pas(i))){step(k);return}if(!G.seen.includes(i)||!pas(i))return;if(dit(i)){say('Too wide to jump. A crate would fill it.',1);return draw()}const r=route(G.at,i);if(r){if(foeAt(i)||G.box.includes(i))r.pop();auto=r;go()}else{say('I can\'t get there yet.');draw()}}
+function win(){const s=[1,G.conf<=50?1:0,G.got>=G.all?1:0],old=S.stars[G.f]||[0,0,0],fresh=s.filter((v,i)=>v&&!old[i]).length,found=Math.round(G.coins*(1+.1*S.up.bonus)),earn=found+fresh*5;S.coins+=earn;S.stars[G.f]=s.map((v,i)=>v||old[i]);S.open=Math.max(S.open,Math.min(LAST,G.f+1));save();G.done='win';draw();jingle(s.filter(Boolean).length);
+ panel(`<svg viewBox="-20 -16 160 200" width="120" style="justify-self:center" aria-hidden="true">${body(S.who,'happy')}</svg><h2>${G.f===LAST?'You got out!':'Floor '+G.f+' cleared'}</h2><div class="stars" role="img" aria-label="${s.filter(Boolean).length} of 3 stars">${s.map(star).join('')}</div><div class="ls"><p>Caught the last train${G.in==='ticket'?` with a ticket, which cost ${FARE} tokens`:G.in==='keys'?' with the staff keys':''}</p><p>${s[1]?'Kept a clear head':'Star missed: finish at 50% confusion or less (you had '+G.conf+'%)'}</p><p>${s[2]?'Found every token':'Star missed: find every token ('+G.got+' of '+G.all+')'}</p></div><p><b>${earn} tokens earned</b>${fresh?`, including ${fresh*5} for new stars`:''}.</p>${G.f===LAST?'<p>That is all 20 floors for now.</p>':''}<div class="row">${G.f<LAST?'<button class="go" data-a="next">Next floor</button>':'<button class="go" data-a="floors">Choose a floor</button>'}<button data-a="again">Play again</button><button data-a="who">Crew</button></div>`);return 0}
+function lose(){G.done='lost';draw();jingle(0);panel(`<svg viewBox="-20 -40 160 226" width="130" style="justify-self:center" aria-hidden="true">${body(S.who,2)}<g transform="translate(16 22)">${swirl('#6a2fa0',1)}</g></svg><h2>${me().n} is completely lost</h2><p>The station keeps the same layout, so what you learned still counts. Plan a shorter route, pick up cold drinks in the dead ends, and walk around fights you don't need.</p><div class="row"><button class="go" data-a="again">Try floor ${G.f} again</button><button data-a="who">Crew</button></div>`);return 0}
+
+
+/* ---------- Drawing ---------- */
+const star=v=>`<svg viewBox="0 0 60 60"><path d="M30 4l8 17 18 2-13 13 3 19-16-9-16 9 3-19L4 23l18-2z" fill="${v?YEL:'#d3cfe6'}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></svg>`;
+/* A reaction shows only on the move that caused it; the next move brings back the confusion face. */
+const MOVE={happy:'hop',shock:'jump',hurt:'shake',fierce:'lean'};
+/* When several things happen in one action, the stronger feeling wins: being hit beats winning a fight, which beats swinging, which beats being noticed. */
+const RANK={hurt:4,happy:3,fierce:2,shock:1};
+function feel(e){if(G.fs===G.act&&G.feel&&RANK[e]<RANK[G.feel])return;G.fs=G.act;G.feel=e;const f=$('face');f.classList.remove('hop','jump','shake','lean');f.getBoundingClientRect();f.classList.add(MOVE[e])}
+const mood=st=>G.done==='lost'?2:G.feel&&G.fs===G.act?G.feel:st;
+let shown={},els=[],fe=[],bt=0,last='';
+function layout(){shown={};$('tl').innerHTML=Array.from({length:M.n*M.n},(_,i)=>`<g transform="translate(${i%M.n*T} ${Math.floor(i/M.n)*T})"></g>`).join('');els=[...$('tl').children];$('fx').replaceChildren();$('gf').replaceChildren();$('gs').innerHTML=G.foes.map(q=>`<g class="mv"><g class="hitb"><g class="bob">${ART[q.k]}</g></g><g class="hud"></g></g>`).join('');fe=[...$('gs').children];$('ex').innerHTML=`<g transform="translate(${M.x%M.n*T} ${Math.floor(M.x/M.n)*T})">${EXIT}</g>`;$('me').innerHTML='<g class="mv" id="mv"><g id="lg"></g></g>'}
+function lunge(i){const e=$('lg');if(!e)return;e.style.setProperty('--x',(i%M.n-G.at%M.n)*38+'px');e.style.setProperty('--y',(Math.floor(i/M.n)-Math.floor(G.at/M.n))*38+'px');e.classList.remove('lun');e.getBoundingClientRect();e.classList.add('lun')}
+/* How long one step takes to draw, from the walking speed setting. */
+const DUR=()=>[200,140,75][S.set.speed];
+/* Moves are drawn one tile at a time, straight along the path. If a new move starts before the last one has finished, or a machine
+   moved two tiles at once, the figure is first put on its tile, so it never slides diagonally across a wall. */
+const at=(e,i)=>{const p=e._i,go=`translate(${i%M.n*T}px,${Math.floor(i/M.n)*T}px)`;if(p!=null&&p!==i){const far=Math.abs(p%M.n-i%M.n)+Math.abs(Math.floor(p/M.n)-Math.floor(i/M.n))>1;if(far||performance.now()-e._t<DUR()+36){e.style.transition='none';e.style.transform=far?go:`translate(${p%M.n*T}px,${Math.floor(p/M.n)*T}px)`;e.getBoundingClientRect();e.style.transition=''}e._t=performance.now()}e._i=i;e.style.transform=go};
+const sv=(n,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in a)e.setAttribute(k,a[k]);return e};
+function pop(t,c,i=G.at){const e=sv('text',{class:'pop',x:i%M.n*T+50,y:Math.floor(i/M.n)*T-34,fill:c});e.textContent=t;$('fx').append(e);setTimeout(()=>e.remove(),1000)}
+/* A machine says something, in a small bubble above its head. */
+function yell(q,t){if(S.set.talk!=='all'||!G.seen.includes(q.at))return;const w=t.length*14+34,x=Math.max(4,Math.min(M.n*T-w-4,q.at%M.n*T+50-w/2)),y=Math.max(4,Math.floor(q.at/M.n)*T+PIP[q.k]-58),e=sv('g',{});e.innerHTML=`<path d="M${q.at%M.n*T+38} ${y+40}l12 18 12-18z" fill="#fff" stroke="${INK}" stroke-width="4"/><rect x="${x}" y="${y}" width="${w}" height="44" rx="6" fill="#fff" stroke="${INK}" stroke-width="4"/><path d="M${q.at%M.n*T+41} ${y+42}h18" stroke="#fff" stroke-width="5"/><text x="${x+w/2}" y="${y+31}" text-anchor="middle" font-size="25" fill="${INK}" class="tx">${t}</text>`;$('fx').append(e);setTimeout(()=>e.remove(),1700)}
+/* What the character says, beside the portrait. It leaves by itself after a few seconds; a lesson stays until somebody moves. */
+function talk(){const t=S.set.talk==='off'||(S.set.talk==='key'&&!G.imp)?'':G.say,e=$('say');e.hidden=!t;if(t!==last){clearTimeout(bt);if(t){e.textContent=t;e.classList.remove('in');e.getBoundingClientRect();e.classList.add('in');if(!G.lesson)bt=setTimeout(()=>{G.say='';talk()},3800)}}last=t}
+function draw(){const st=stage(),px=G.at%M.n,py=Math.floor(G.at/M.n),sn=new Set(G.seen),clear=i=>sn.has(i)&&(!st||Math.max(Math.abs(i%M.n-px),Math.abs(Math.floor(i/M.n)-py))<=(st===2?2:3));
+ els.forEach((e,i)=>{const k=clear(i)?'c'+(G.cut===i)+(G.cut!=null)+(G.fill.includes(i)):sn.has(i)?'h':'m';if(shown[i]===k)return;shown[i]=k;e.innerHTML=k==='m'?dark(i):k==='h'?`${tileArt(i)}<rect width="101" height="101" fill="#221d57" opacity=".8"/>`:tileArt(i)});
+ $('it').innerHTML=Object.entries(G.it).filter(([i])=>clear(+i)).map(([i,k])=>`<g transform="translate(${i%M.n*T} ${Math.floor(i/M.n)*T})">${ITEM[k]}</g>`).join('');
+ const bx=$('bx');if(bx.children.length!==G.box.length)bx.innerHTML=G.box.map(()=>`<g class="mv">${BOX}</g>`).join('');G.box.forEach((b,i)=>{at(bx.children[i],b);bx.children[i].style.opacity=clear(b)?1:0});
+ G.foes.forEach((q,i)=>{const e=fe[i],lay=$(q.at>=(py+1)*M.n?'gf':'gs'),mx=q.k==='B'?(G.f===10?6:8):E[q.k].hp,on=q.hp>0&&clear(q.at),B=q.k==='B';/* whoever stands lower on the screen is drawn in front */if(e.parentNode!==lay)lay.append(e);at(e,q.at);e.style.opacity=on?1:0;e.firstChild.classList.toggle('bonk',q.hit===G.steps&&q.hp>0);e.lastChild.innerHTML=on?Array.from({length:mx},(_,k)=>`<rect x="${50-mx*10+k*20}" y="${PIP[q.k]}" width="18" height="14" fill="${k<q.hp?RED:'#fff'}" stroke="${INK}" stroke-width="3.500"/>`).join('')+(q.rdy?`<g transform="translate(${B?116:98} ${B?-22:8})"><circle r="18" fill="${RED}" stroke="${INK}" stroke-width="4"/><path d="M0-9V2M0 8v1" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`:q.ch>0?`<g transform="translate(98 8)"><circle r="18" fill="${YEL}" stroke="${INK}" stroke-width="4"/><path d="M-6-4q0-6 6-6t6 6q0 4-6 6v3M0 10v1" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/></g>`:''):''});$('lk').style.display=locked()?'':'none';
+ $('lg').innerHTML=`<g transform="translate(10 -9) scale(.6)">${body(S.who,mood(st))}</g>`+(st?swirl(st===2?'#6a2fa0':'#d9620f',1):'');at($('mv'),G.at);
+ const V=Math.min(M.n,innerWidth<640?9:11),z=9/V,c=v=>Math.max(0,Math.min(M.n-V,v-(V-1)/2)),cx=c(px),cy=c(py);$('w').style.transform=`scale(${z}) translate(${-cx*T}px,${-cy*T}px)`;G.view=[cx,cy,z];
+ const gx=M.x%M.n,gy=Math.floor(M.x/M.n),off=gx<cx||gy<cy||gx>=cx+V||gy>=cy+V;if(off){const a=Math.atan2(gy-py,gx-px),r=Math.min(400/Math.max(Math.abs(Math.cos(a)),.001),400/Math.max(Math.abs(Math.sin(a)),.001));$('ar').innerHTML=`<g transform="translate(${450+Math.cos(a)*r} ${450+Math.sin(a)*r}) rotate(${a*57.3})"><circle r="33" fill="${YEL}" stroke="${INK}" stroke-width="5"/><path d="M-12-15L19 0l-31 15z" fill="${INK}"/></g>`}else $('ar').innerHTML='';
+ $('pc').textContent=G.conf+'%';$('br').style.width=G.conf+'%';$('br').style.background=[TEAL,'#f08a1c','#9a4fd8'][st];$('pb').setAttribute('aria-valuenow',G.conf);
+ $('face').innerHTML=`<svg viewBox="2 -12 124 ${innerWidth<=700?124:130}" style="background:${me().bg}">${body(S.who,mood(st))}</svg>`;
+ $('tk').innerHTML=G.free?`<b>${G.free} free ${G.free===1?'action':'actions'}</b>`:`<b>+5% in ${M.pace-G.tick}</b>`+Array.from({length:M.pace},(_,i)=>`<i class="${i<G.tick?'on':''}"></i>`).join('');$('tk').innerHTML+=`<span>${guarded()?fare()?'Ticket ready':`${G.coins} of ${FARE} for a ticket`:`${G.got} of ${G.all} tokens`}</span>`;
+ $('fn').textContent='Floor '+G.f;$('wt').hidden=!M.foes.length;$('cn').textContent=S.coins;talk();
+ $('pw').hidden=S.who!=='tom'||!G.pow;$('pw').textContent=G.arm?'Pick a wall next to Tom':'Use staff keys';$('pw').className=G.arm?'go':''}
+
+/* ---------- Menus ---------- */
+const look1=(k,h=186)=>`<svg viewBox="-16 -12 148 ${h}" style="background:${WHO[k].bg}" aria-hidden="true">${body(k)}</svg>`,ic=s=>`<svg viewBox="-6 -8 112 112" aria-hidden="true">${s}</svg>`;
+function panel(h){$('dg').innerHTML=h;$('ov').hidden=false;$('dg').scrollTop=0;($('dg').querySelector('.go')||$('dg').querySelector('button'))?.focus({preventScroll:true})}
+function hide(){$('ov').hidden=true;$('b').focus({preventScroll:true})}
+function title(){panel(`<h2 style="font-size:clamp(38px,8vw,60px)">Last train</h2><div class="cover"><svg viewBox="-10 -6 136 186" aria-hidden="true">${body('sam')}</svg><svg viewBox="-14 -6 172 156" aria-hidden="true">${BOT}</svg><svg viewBox="-14 -60 128 160" aria-hidden="true">${EXIT.replace(/<g id="lk"[\s\S]*?<\/g>/,'').replace(/id="lk"/,'')}</svg></div><p>The station has shut for the night, and none of the signs can be trusted. Get your courier to the last train on each floor before they're completely lost.</p><div class="row"><button class="go" data-a="play">Play floor ${G.f}</button><button data-a="help">How to play</button><button data-a="set">Settings</button></div>`)}
+function floors(){panel(`<h2>Choose a floor</h2><p>The big machine guards the red floors. Beat it, or buy a ticket.</p><div class="fs">${Array.from({length:LAST},(_,i)=>{const f=i+1,s=(S.stars[f]||[]).filter(Boolean).length;return`<button class="f ${f%10?'':'boss'} ${f===G.f?'on':''}" data-f="${f}" ${f>S.open?'disabled':''}><b>${f}</b><span>${f>S.open?'Locked':s+' of 3 stars'}</span></button>`}).join('')}</div><div class="row"><button data-a="close">Back to the station</button></div>`)}
+function people(){const mid=G.vis.length>1&&!G.done;panel(`<h2>Crew</h2><p>You have <b>${S.coins} tokens</b>.${mid?' Changing character restarts this floor.':''}</p><div class="cs">${Object.entries(WHO).map(([k,p])=>{const own=S.own.includes(k);return`<div class="c ${k===S.who?'on':''}">${look1(k)}<h3>${p.n}</h3><p>${p.t}. ${p.d}</p>${k===S.who?'<button disabled>Playing now</button>':own?`<button class="go" data-w="${k}">Play as ${p.n}</button>`:`<button class="${S.coins>=p.cost?'go':''}" data-w="${k}" ${S.coins<p.cost?'disabled':''}>Unlock for ${p.cost}</button>`}</div>`}).join('')}</div><h3>Upgrades for everyone</h3><div class="us">${Object.entries(UPS).map(([k,u])=>{const l=S.up[k],c=u.p[l];return`<div class="u"><div><b>${u.n}, level ${l} of 3</b><p>${u.d}</p></div>${c?`<button class="${S.coins>=c?'go':''}" data-u="${k}" ${S.coins<c?'disabled':''}>${c} tokens</button>`:'<b>Full</b>'}</div>`}).join('')}</div><div class="row"><button data-a="close">Back to the station</button></div>`)}
+const seg=(k,o)=>`<div class="g">${o.map(([v,t])=>`<button data-set="${k}" data-v="${v}" aria-pressed="${String(S.set[k])===String(v)}">${t}</button>`).join('')}</div>`,chk=(k,t)=>`<label>${t}<input type="checkbox" data-set="${k}" ${S.set[k]?'checked':''}></label>`;
+function settings(){panel(`<h2>Settings</h2>
+<section class="s"><h3>Sound</h3><label>Music volume<input type="range" min="0" max="100" step="5" value="${S.set.mus}" data-set="mus"></label><label>Effects volume<input type="range" min="0" max="100" step="5" value="${S.set.vol}" data-set="vol"></label>${chk('mute','Mute everything')}</section>
+<section class="s"><h3>Game</h3><div class="l"><span>Walking speed</span>${seg('speed',[[0,'Slow'],[1,'Normal'],[2,'Fast']])}</div><div class="l"><span>Speech bubbles</span>${seg('talk',[['all','All'],['key','Important'],['off','Off']])}</div>${chk('still','Less movement on screen')}</section>
+<section class="s"><h3>Controls</h3><div class="ks"><b>W A S D or arrows</b><span>Move, push and hit</span><b>Space</b><span>Wait one action</span><b>Restart floor</b><span>The button under the confusion bar</span><b>Esc</b><span>Open or close this menu</span><b>Tap or click</b><span>Walk to a path, or hit a machine next to you</span></div>${chk('pad','Show arrow buttons')}</section>
+<section class="s"><h3>Progress</h3><p>Saved in this browser.</p><div class="row"><button data-a="restart">Restart floor ${G.f}</button><button data-a="wipe">Erase everything</button></div></section>
+<div class="row"><button class="go" data-a="close">Back to the station</button><button data-a="help">How to play</button></div>`)}
+function help(){const a=[[ART.g,'Cleaning robot','2 hits to stop. Each of its hits adds 5%.'],[ART.h,'Ticket gate','3 hits to stop. Slow, but each of its hits adds 10%.'],[ART.w,'Ticket drone','1 hit to stop. Too fast to outrun, and adds 5%.'],[`<g transform="translate(24 52) scale(.6)">${ART.B}</g>`,'The big machine','Guards the train on floors 10 and 20, and each of its hits adds 10%. Beat it for 10 tokens, or pay 3 tokens from that floor for a ticket. Tom can use his staff keys instead.'],[BOX,'Crate','Push it into a gap to cross, or into a machine to flatten it.']],b=[['water','Cold drink','Clears 20%.'],['map','Station map','Clears 10% and lights up the area around you.'],['compass','Headphones','Clears 5%, and your next 8 actions are free.'],['berry','Mint','Clears 5%.'],['coin','Token','Spend it on new crew and upgrades.']],row=(s,t,d)=>`<div class="h">${ic(s)}<p><b>${t}</b><br>${d}</p></div>`;
+ panel(`<h2>How to play</h2><p>Get to the last train before confusion reaches 100%. The yellow exit signs point any way they like, so ignore them.</p><section class="s"><h3>Confusion</h3><p>Every 3 steps add 5%. Walking back, waiting and pushing all count as steps. Each swing at a machine adds 5% straight away. Past 50% you lose sight of far paths, and past 80% your courier sometimes stops and forgets the way.</p></section><section class="s"><h3>Stars</h3><p>One for reaching the train, one for arriving at 50% or less, and one for finding every token.</p></section><h3>Machines</h3><p>A yellow ? means it is following you, and it gives up after about 6 actions. A red ! means it is about to strike. Wet floors and dropped tickets show where one wanders.</p><div class="hs">${a.map(v=>row(...v)).join('')}</div><h3>Things to pick up</h3><div class="hs">${b.map(([k,t,d])=>row(ITEM[k],t,d)).join('')}</div><div class="row"><button class="go" data-a="close">Back to the station</button></div>`);$('dg').scrollTop=0}
+const look2=()=>{document.documentElement.style.setProperty('--mv',DUR()/1000+'s');document.documentElement.classList.toggle('calm',!!S.set.still);document.documentElement.classList.toggle('pad',!!S.set.pad)};
+let intro=0;
+$('dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{a,f,w,u,set,v}=b.dataset;
+ if(f){intro=0;start(+f)}else if(a==='next')start(G.f+1);else if(a==='again'||a==='restart'){intro=0;start(G.f)}else if(a==='play'){intro=0;hide();beep(660,.1)}else if(a==='floors')floors();else if(a==='who')people();else if(a==='help')help();else if(a==='set')settings();
+ else if(a==='wipe'){panel(`<h2>Erase everything?</h2><p>This removes your stars, tokens, crew and upgrades, and it can't be undone.</p><div class="row"><button class="go" data-a="set">Keep my progress</button><button data-a="gone">Erase everything</button></div>`)}
+ else if(a==='gone'){const keep=S.set;S={...NEW(),set:keep};save();start(1);intro=1;title()}
+ else if(a==='close')back();
+ else if(set){S.set[set]=isNaN(v)?v:+v;save();look2();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));talk()}
+ else if(w){if(!S.own.includes(w)){S.coins-=WHO[w].cost;S.own.push(w)}S.who=w;save();start(G.done==='win'&&G.f<LAST?G.f+1:G.f);people()}
+ else if(u){S.coins-=UPS[u].p[S.up[u]];S.up[u]++;save();draw();people()}});
+$('dg').addEventListener('input',e=>{const k=e.target.dataset.set;if(!k)return;S.set[k]=e.target.type==='checkbox'?+e.target.checked:+e.target.value;save();look2();music();if(k==='vol'||k==='mute')beep(660,.1)});
+function back(){if(intro)title();else if(G.done)start(G.done==='win'&&G.f<LAST?G.f+1:G.f);else hide()}
+$('ov').addEventListener('click',e=>{if(e.target===$('ov')&&!G.done&&!intro)hide()});
+$('bf').onclick=floors;$('bc').onclick=people;$('bs').onclick=settings;$('wt').onclick=wait;$('rs').onclick=()=>{Q=[];hush();start(G.f);beep(440,.08)};$('pw').onclick=()=>{G.arm=G.arm?0:1;draw()};
+/* After a mouse or finger press, hand the keyboard back to the maze, so Space never presses a button twice. */
+$('app').addEventListener('click',e=>{if(e.detail&&e.target.closest('button')&&$('ov').hidden)$('b').focus({preventScroll:true})});
+/* A key pressed while a step is still being drawn waits for it, so two keys pressed together give two clean steps. */
+let lastMove=0,Q=[],qt=0;
+function move(k){if(G.done){Q=[];return}const w=lastMove+DUR()+36-performance.now();if(w>0||Q.length){if(Q.length<2)Q.push(k);if(!qt)qt=setTimeout(flush,Math.max(0,w));return}doMove(k)}
+function flush(){qt=0;const k=Q.shift();if(k==null)return;doMove(k);if(Q.length)qt=setTimeout(flush,DUR()+36)}
+function doMove(k){if(G.done){Q=[];return}auto=[];clearTimeout(tm);G.keep=[];lastMove=performance.now();step(k)}
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)move(+b.dataset.k)});
+function beep(f,d){const v=S.set.mute?0:S.set.vol/100;if(!v)return;try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.26*v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.05);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.06)}catch{}}
+/* ---------- Music: an original 8-bar loop at 92 beats a minute, played live, so nothing is downloaded. ----------
+   Am7, Fmaj7, Cmaj7, G under a slow melody; soft kick, brushed snare and ticking hats. */
+const MIDI=n=>440*2**((n-69)/12),CH=[[57,60,64,67],[53,57,60,64],[52,55,59,60],[50,55,59,62]],ROOT=[57,53,48,55],
+MEL=[76,,74,72,,69,,,72,,74,,76,,,,79,,76,74,,72,,,74,,,,71,,,,69,,72,76,,74,,72,72,,69,,65,,67,,64,,67,72,,71,,72,74,,71,,67,,,],L=60/92/2;
+let mus=null;
+function music(){const v=S.set.mute?0:S.set.mus/100;if(!ac)return;
+ if(!mus){mus={t:0,s:0,on:0,g:ac.createGain(),f:ac.createBiquadFilter(),e:ac.createDelay(),eg:ac.createGain()};mus.f.type='lowpass';mus.f.frequency.value=4200;mus.c=ac.createDynamicsCompressor();mus.c.threshold.value=-14;mus.c.ratio.value=4;mus.f.connect(mus.g);mus.g.connect(mus.c).connect(ac.destination);mus.e.delayTime.value=L*3;mus.eg.gain.value=.28;mus.e.connect(mus.eg).connect(mus.f);mus.n=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate);const d=mus.n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ mus.g.gain.setTargetAtTime(v*1.6,ac.currentTime,.2);
+ const run=v>0&&!document.hidden;if(run&&!mus.on){mus.on=1;mus.t=ac.currentTime+.08;tune()}else if(!run&&mus.on){mus.on=0;clearTimeout(mus.tm)}}
+function tune(){if(!mus.on)return;while(mus.t<ac.currentTime+.3){note8(mus.s,mus.t);mus.s=(mus.s+1)%64;mus.t+=L}mus.tm=setTimeout(tune,80)}
+function tn(f,t,d,type,vol,at=.012,to=mus.f){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(to);o.start(t);o.stop(t+d+.05);return o}
+function hiss(t,d,vol,hz){const n=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();n.buffer=mus.n;b.type='highpass';b.frequency.value=hz;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(b).connect(g).connect(mus.f);n.start(t);n.stop(t+d+.02)}
+function note8(s,t){const bar=(s>>3)%4,b=s%8;
+ if(!b)CH[bar].forEach(n=>{tn(MIDI(n),t,L*8.4,'triangle',.05,.35);tn(MIDI(n+12),t,L*6,'sine',.025,.5)});
+ if(b===0||b===3||b===6){tn(MIDI(ROOT[bar]-12),t,L*1.5,'triangle',.16);tn(MIDI(ROOT[bar]),t,L*1.2,'square',.035)}
+ if(b===0||b===4){const k=tn(120,t,.16,'sine',.32,.004);k.frequency.exponentialRampToValueAtTime(45,t+.14)}
+ if(b===4)hiss(t,.16,.16,1500);if(b%2)hiss(t,.05,.08,6500);
+ const m=MEL[s];if(m){tn(MIDI(m),t,L*1.9,'triangle',.17);tn(MIDI(m),t,L*1.5,'square',.03);const e=tn(MIDI(m),t,L*1.4,'sine',.05,.012,mus.e)}}
+/* End-of-floor tune: two falling notes when lost, then one more rising note for each star (1, 2 or 3). Timed on the sound clock, a little louder than other effects,
+   and the music drops for a moment so it is always heard. */
+function jingle(won){window.__j=won;const v=S.set.mute?0:Math.max(S.set.vol,30)/100;if(!v)return;try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+.03,out=ac.createGain();out.gain.value=v;out.connect(ac.destination);
+ const N=[[[64,0,.3],[59,.28,.7]],[[72,0,.18],[79,.16,.5]],[[72,0,.16],[76,.13,.16],[79,.26,.55]],[[72,0,.14],[76,.11,.14],[79,.22,.14],[84,.33,.22],[88,.5,.12],[91,.6,.7]]][won],end=t+N.at(-1)[1]+N.at(-1)[2];
+ for(const[n,s,d]of N)for(const[type,mul,vol]of[['triangle',1,.32],['sine',2,.08]]){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=MIDI(n)*mul;g.gain.setValueAtTime(0,t+s);g.gain.linearRampToValueAtTime(vol,t+s+.015);g.gain.exponentialRampToValueAtTime(.0001,t+s+d);o.connect(g).connect(out);o.start(t+s);o.stop(t+s+d+.05)}
+ if(mus){const m=mus.g.gain,full=(S.set.mute?0:S.set.mus/100)*1.6;m.cancelScheduledValues(t);m.setValueAtTime(m.value,t);m.linearRampToValueAtTime(full*.25,t+.05);m.setValueAtTime(full*.25,end);m.linearRampToValueAtTime(full,end+.6)}}catch{}}
+document.addEventListener('visibilitychange',()=>music());
+/* Browsers only allow sound after somebody presses something. */
+const wake=()=>{try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();music()}catch{}};addEventListener('pointerdown',wake);addEventListener('keydown',wake);
+$('b').addEventListener('click',e=>{const r=$('b').getBoundingClientRect(),[cx,cy,z]=G.view,x=Math.floor((e.clientX-r.left)/r.width*9/z+cx),y=Math.floor((e.clientY-r.top)/r.height*9/z+cy);if(x>=0&&y>=0&&x<M.n&&y<M.n)tap(y*M.n+x)});
+/* Physical key positions, so Caps Lock and other keyboard languages don't matter. */
+const KEYS={ArrowUp:0,KeyW:0,ArrowRight:1,KeyD:1,ArrowDown:2,KeyS:2,ArrowLeft:3,KeyA:3};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Escape'){if($('ov').hidden)settings();else if(!G.done&&!intro)hide();return}if(!$('ov').hidden)return;
+ if(e.code==='Space'||e.key==='.'){if(e.target.closest?.('button'))return;e.preventDefault();if(M.foes.length&&!e.repeat)wait();return}
+ const k=KEYS[e.code]??KEYS[e.key]??{w:0,d:1,s:2,a:3}[(e.key||'').toLowerCase()];if(k==null)return;e.preventDefault();move(k)});
+addEventListener('resize',()=>draw());
+
+const boot=d=>{look2();start(S.open);if(d?.G?.v===6){M=make(d.G.f);G=d.G;layout();draw();if(G.done)start(G.f)}else{intro=1;title()}};
+window.claude?.hot?.snapshot?.(()=>({G}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{});
+}
+</script></body></html>
