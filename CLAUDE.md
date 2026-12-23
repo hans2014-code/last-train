@@ -13,6 +13,7 @@ This repository is the public copy of the game "Last train". The owner also keep
 
 ## Things to keep
 
+- The game opens on a full-page home screen. Play leads to the floor choice, and choosing a floor starts the game. Settings has a Home button during play.
 - Players' progress is saved in the browser under the key `lost-in-the-hedges`. Do not rename it, or saved progress is lost.
 - Rules live between the comments `/* ---------- Enemies` and `/* ---------- Drawing` in `index.html`. Changing them changes the balance of all 20 floors, so replay the floors before publishing.
 - `preview.png` is the picture shown when the link is shared. Retake it if the look of the game changes a lot.
