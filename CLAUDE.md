@@ -5,6 +5,7 @@ This repository is the public copy of the game "Last train". The owner also keep
 ## How changes are made
 
 - `index.html` is the whole game and the only source. There is no build step. Edit it directly.
+- `manifest.webmanifest`, `sw.js` and the `icons` folder only let phones install the game and play it without a connection. They live in this repository alone; the artifact holds just `index.html`, and the install features hide themselves there.
 - After every change, update both places in the same turn:
   1. the "Last train" artifact, with the new `index.html`;
   2. this repository, by committing and pushing `index.html` to `main` and to `gh-pages`, keeping both branches on the same commit.
@@ -18,5 +19,7 @@ This repository is the public copy of the game "Last train". The owner also keep
 - Rules live between the comments `/* ---------- Enemies` and `/* ---------- Drawing` in `index.html`. Changing them changes the balance of all 20 floors, so replay the floors before publishing.
 - Today's floor is one extra layout a day, the same for everyone, opened by clearing floor 3. Each weekday borrows the rules of one ordinary floor (`WEEK`, Sunday first) and the date picks the layout. `DAYK` in `index.html` holds one checked layout per day from 24 December 2026 to 31 December 2029; after that the game still works but the layouts are unchecked. `tools/days.js` writes that list by playing every layout with the real rules, so run `node tools/days.js 1104 --write` again after any change to the rules or to `WEEK`, and with a larger number to add days. It is a helper only; the game does not load it.
 - Today's floor keeps its progress in `S.day` inside the same save. The "Copy result" text ends with the public address, held in `SITE`; change it if the game moves.
+- One file serves computers and phones. On a phone the game must fill the screen exactly with nothing to scroll, upright and sideways, with the buttons at the bottom; the styles for that sit under the comment `/* Phones.` in `index.html`. A swipe on the station is one step, a tap walks to a path. After changing the layout, check phone sizes from 320 by 568 up to 412 by 915, and sideways.
+- `sw.js` always fetches the page fresh when there is a connection and only falls back to its saved copy offline, so players get updates without any version number being changed. Change `CACHE` in it only if the list of files changes. The icons are the courier Sam on his sky-blue background; redraw all four if his art changes.
 - `preview.png` is the picture shown when the link is shared. Retake it if the look of the game changes a lot.
 - The art, names and music are original. Do not add names, characters or art from other games.

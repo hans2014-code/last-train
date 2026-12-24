@@ -4,6 +4,12 @@
 <title>Last train</title>
 <meta name="description" content="A maze game set in an underground station at night. Guide a courier to the last train on each of 20 floors before they get completely lost.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%232f43b8%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2221%22 fill=%22%23ffc42b%22 stroke=%22%2317133d%22 stroke-width=%226%22/%3E%3Cpath d=%22M22 25h20M32 25v18%22 stroke=%22%2317133d%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f43b8">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Last train">
 <meta property="og:title" content="Last train">
 <meta property="og:description" content="A maze game set in an underground station at night. 20 floors, four couriers, free to play in your browser.">
 <meta property="og:type" content="website">
@@ -49,11 +55,26 @@ button:hover{background:#dcd8f2}button.go{background:var(--yel)}button.go:hover{
 .sw{transform-box:fill-box;transform-origin:center;animation:sp 2.4s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .pop{font:800 30px Overpass,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:9px;stroke-linejoin:round;animation:pop 1s ease-out forwards}@keyframes pop{to{transform:translateY(-44px);opacity:0}}
 .shake{animation:sh .25s}@keyframes sh{30%{transform:translateX(-6px)}70%{transform:translateX(6px)}}
-@media(max-width:700px){#app{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "talk" "board" "meter" "act";grid-template-rows:none;gap:12px;padding:10px 14px}
+@media(max-width:700px){#app{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "talk" "board" "meter" "act";grid-template-rows:auto auto minmax(0,1fr) auto auto}
+#wrap{width:100%;height:100%;min-height:0;display:grid;place-items:end center;container-type:size}#b{width:min(100cqw,100cqh);height:min(100cqw,100cqh)}}
+/* Phones. The game fills the screen exactly, with nothing to scroll. Held upright, the station is as wide as the screen and the buttons
+   sit at the bottom under the thumb. Held sideways, the station fills the height on the right and everything else stacks on the left. */
+@media(max-width:700px),(max-height:520px) and (orientation:landscape){html,body{overflow:hidden;overscroll-behavior:none}
+#app{height:100vh;height:100dvh;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 #top{gap:6px}#top button{padding-inline:10px;font-size:15px}#fn{font-size:18px;padding-inline:10px}
-#talk{grid-template:78px/78px minmax(0,1fr);gap:18px;align-items:center}#face{grid-area:1/1}#say{grid-area:1/2;align-self:center;justify-self:start;padding:9px 12px 6px;font-size:17px}#say::after{left:-12px;bottom:auto;top:calc(50% - 9px);width:18px;height:18px;border-width:0 0 4px 4px;transform:rotate(45deg)}
-#face svg{height:78px;width:78px}#wrap{justify-self:center;width:min(100%,56vh)}#meter{padding:9px 12px 6px}#meter h2{font-size:17px}.bar{height:20px;margin:3px 0 6px}}
+#talk{--fc:clamp(56px,11vh,96px);grid-template:var(--fc)/var(--fc) minmax(0,1fr);gap:16px;align-items:center}#face{grid-area:1/1}#face svg{height:var(--fc);width:var(--fc);max-height:none}
+#say{grid-area:1/2;align-self:center;justify-self:start;padding:9px 12px 6px;font-size:17px}#say::after{left:-12px;bottom:auto;top:calc(50% - 9px);width:18px;height:18px;border-width:0 0 4px 4px;transform:rotate(45deg)}
+#meter{padding:9px 12px 6px}#meter h2{font-size:17px}.bar{height:20px;margin:3px 0 6px}
+#act{flex-wrap:nowrap}#act>button{flex:1 1 0;min-height:52px}
+.pad #act{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;grid-template-rows:50px 50px;gap:4px 8px}.pad #act>button{min-height:0;font-size:14px;padding-inline:6px}.pad #wt,.pad #rs{grid-row:1/span 2}.pad #act:has(#pw:not([hidden])) :is(#wt,#rs){grid-row:1}.pad #pw{grid-area:2/1/3/3}.pad #pad{grid-area:1/3/3/4;width:auto;grid-template-columns:repeat(3,50px);gap:4px}.pad #pad button{min-height:50px}}
+@media(max-width:700px) and (max-height:620px),(max-height:520px) and (orientation:landscape){#say{font-size:15px;padding:6px 10px 4px}#meter{padding:6px 10px 4px}#meter h2{font-size:15px}.bar{height:16px}#tk{font-size:14px}#act>button{min-height:46px}}
+@media(max-width:350px){#top{gap:4px}#top button{padding-inline:7px;font-size:14px}#fn{font-size:16px;padding-inline:8px}#coins{font-size:18px;gap:4px}#coins svg{width:22px;height:22px}#bs{width:42px}}
+@media(max-height:520px) and (orientation:landscape){#app{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top board" "talk board" "meter board" "act board";grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:14px;justify-content:stretch}
+#wrap{display:block;container-type:normal;align-self:center;height:auto;aspect-ratio:1;width:min(calc(100vh - 18px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),calc(100vw - 290px));width:min(calc(100dvh - 18px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),calc(100vw - 290px))}#b{width:100%;height:100%}
+#top{flex-wrap:wrap}#talk{--fc:60px;align-self:start}}
 @media(max-width:380px){#bc{font-size:14px!important}#coins{padding-inline:0}}
+/* Fingers: a swipe on the station is a step, so the browser must not scroll, zoom or select with it. */
+#b{touch-action:none}.touch,.touch body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.touch *{-webkit-tap-highlight-color:transparent}.touch textarea{-webkit-user-select:text;user-select:text}
 </style>
 <main id="app">
 <header id="top"><h1 id="fn"></h1><div id="coins" role="img" aria-label="Tokens"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#ffc42b" stroke="#17133d" stroke-width="5"/><path d="M13 15h14M20 15v13" stroke="#17133d" stroke-width="5" stroke-linecap="round"/></svg><span id="cn">0</span></div><button id="bf">Floors</button><button id="bc">Crew</button><button id="bs" aria-label="Settings"><svg viewBox="0 0 28 28" fill="none" stroke="#17133d" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M3 8h9M20 8h5M3 20h4M15 20h10"/><circle cx="16" cy="8" r="3.400"/><circle cx="11" cy="20" r="3.400"/></svg></button></header>
@@ -119,7 +140,7 @@ button:hover{background:#dcd8f2}button.go{background:var(--yel)}button.go:hover{
 <script>
 {
 const $=i=>document.getElementById(i),T=100,D=[[0,-1],[1,0],[0,1],[-1,0]],LAST=20,KEY='lost-in-the-hedges';
-const NEW=()=>({coins:0,open:1,stars:{},who:'sam',own:['sam'],up:{calm:0,pack:0,brave:0,bonus:0},tips:{},day:{k:'',s:[0,0,0],n:0,b:0,t:0},set:{vol:50,mus:60,mute:0,speed:1,talk:'all',still:0,pad:0}});
+const NEW=()=>({coins:0,open:1,stars:{},who:'sam',own:['sam'],up:{calm:0,pack:0,brave:0,bonus:0},tips:{},day:{k:'',s:[0,0,0],n:0,b:0,t:0},set:{vol:50,mus:60,mute:0,speed:1,talk:'all',still:0,pad:0,buzz:1}});
 let S=NEW();
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');S={...S,...o,up:{...S.up,...o.up},set:{...S.set,...o.set},tips:{...o.tips},day:{...S.day,...o.day}}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -292,7 +313,7 @@ const halt=()=>{auto=[];G.keep=[]};
 function wait(){if(G.done)return;halt();clearTimeout(tm);hush();act();turn();if(!over())draw()}
 function way(a,b){const p={[a]:a},q=[a];while(q.length){const u=q.shift();if(u===b)break;for(const t of nbs(u))if(t>=0&&!(t in p)&&pas(t)&&!dit(t)&&!G.box.includes(t)){p[t]=u;q.push(t)}}if(!(b in p)||a===b)return null;const r=[b];while(p[r[0]]!==a)r.unshift(p[r[0]]);return r}
 const over=()=>{if(G.conf>=100){G.conf=100;lose();return true}return false};
-function jolt(){const e=$('b');e.classList.remove('shake');e.getBoundingClientRect();e.classList.add('shake')}
+function jolt(){buzz(45);const e=$('b');e.classList.remove('shake');e.getBoundingClientRect();e.classList.add('shake')}
 function step(k){if(G.done)return 0;const t=nbs(G.at)[k],bi=G.box.indexOf(t);
  if(t<0)return 0;hush();
  if(!pas(t)){const x=t%M.n,y=Math.floor(t/M.n);if(G.arm&&x>0&&y>0&&x<M.n-1&&y<M.n-1){G.cut=t;G.arm=0;G.pow=0;say('Staff door. After you.');beep(120,.2);jolt()}else{auto=[];if(G.arm)say('No door in that wall. Try another.',1);draw();return 0}}
@@ -327,7 +348,7 @@ function win(){const s=[1,G.conf<=50?1:0,G.got>=G.all?1:0],Y=S.day,stale=G.d&&Y.
  if(!G.d){S.stars[G.f]=best;S.open=Math.max(S.open,Math.min(LAST,G.f+1))}else if(!stale)Y.s=best;
  save();G.done='win';draw();jingle(n3);if(G.d)G.res=`Last train, ${dt(G.d)}\n${'\u2605'.repeat(n3)}${'\u2606'.repeat(3-n3)}  ${G.conf}% confused, ${G.steps} actions\n${SITE}`;
  const can=Object.values(WHO).find(p=>!S.own.includes(Object.keys(WHO).find(k=>WHO[k]===p))&&S.coins>=p.cost),li=(ok,t,d)=>`<li class="${ok?'got':'miss'}">${star(ok).replace('<svg ','<svg aria-hidden="true" ')}<b>${t}</b><span>${ok?d[0]:'Missed: '+d[1]}</span></li>`;
- panel(`<div class="res">${look1(S.who,'happy')}<div class="rb"><h2>${G.d?'Today\'s floor cleared':G.f===LAST?'You got out!':'Floor '+G.f+' cleared'}</h2><ul class="st3">${li(1,'Caught the train',[G.in==='ticket'?`With a ticket, for ${FARE} tokens`:G.in==='keys'?'With the staff keys':'Star earned'])}${li(s[1],'Clear head',[`Finished at ${G.conf}%`,`${G.conf}%, needs 50% or less`])}${li(s[2],'Every token',[`All ${G.all} found`,`${G.got} of ${G.all} found`])}</ul><p class="earn">${TOK}<b>+${earn} tokens</b> ${found} from this floor${fresh?`, ${fresh*5} for new stars`:''}${run?`, ${run} for ${Y.n>1?Y.n+' days in a row':'your first day'}`:''}. You now have ${S.coins}.</p>${can?`<p>You have enough tokens to unlock ${can.n}.</p>`:''}${G.d?`<p>${best.every(Boolean)?'':'Play it again today for the stars you missed. '}A new floor opens at midnight.</p><p id="cp" role="status"></p>`:G.f===LAST?'<p>That is all 20 floors for now.</p>':''}<div class="row">${G.d?'<button class="go" data-a="home">Home</button><button data-a="again">Play again</button><button data-a="share">Copy result</button>':(G.f<LAST?'<button class="go" data-a="next">Next floor</button>':'<button class="go" data-a="floors">Choose a floor</button>')+'<button data-a="again">Play again</button>'+(G.f<LAST?'<button data-a="floors">Floors</button>':'')}<button data-a="who">Crew</button></div></div></div>`);return 0}
+ panel(`<div class="res">${look1(S.who,'happy')}<div class="rb"><h2>${G.d?'Today\'s floor cleared':G.f===LAST?'You got out!':'Floor '+G.f+' cleared'}</h2><ul class="st3">${li(1,'Caught the train',[G.in==='ticket'?`With a ticket, for ${FARE} tokens`:G.in==='keys'?'With the staff keys':'Star earned'])}${li(s[1],'Clear head',[`Finished at ${G.conf}%`,`${G.conf}%, needs 50% or less`])}${li(s[2],'Every token',[`All ${G.all} found`,`${G.got} of ${G.all} found`])}</ul><p class="earn">${TOK}<b>+${earn} tokens</b> ${found} from this floor${fresh?`, ${fresh*5} for new stars`:''}${run?`, ${run} for ${Y.n>1?Y.n+' days in a row':'your first day'}`:''}. You now have ${S.coins}.</p>${can?`<p>You have enough tokens to unlock ${can.n}.</p>`:''}${appTip()}${G.d?`<p>${best.every(Boolean)?'':'Play it again today for the stars you missed. '}A new floor opens at midnight.</p><p id="cp" role="status"></p>`:G.f===LAST?'<p>That is all 20 floors for now.</p>':''}<div class="row">${G.d?'<button class="go" data-a="home">Home</button><button data-a="again">Play again</button><button data-a="share">Copy result</button>':(G.f<LAST?'<button class="go" data-a="next">Next floor</button>':'<button class="go" data-a="floors">Choose a floor</button>')+'<button data-a="again">Play again</button>'+(G.f<LAST?'<button data-a="floors">Floors</button>':'')}<button data-a="who">Crew</button></div></div></div>`);return 0}
 function lose(){G.done='lost';draw();jingle(0);panel(`<div class="res"><svg class="pt" viewBox="-16 -40 148 214" style="background:${me().bg}" aria-hidden="true">${body(S.who,2)}<g transform="translate(16 22)">${swirl('#6a2fa0',1)}</g></svg><div class="rb"><h2>${me().n} is completely lost</h2><p>Confusion reached 100% after ${G.steps} actions, with ${G.got} of ${G.all} tokens found.</p><p>The station keeps the same layout, so what you learned still counts. Plan a shorter route, pick up cold drinks in the dead ends, and walk around fights you don't need.</p><div class="row"><button class="go" data-a="again">Try ${G.d?'today\'s floor':'floor '+G.f} again</button>${G.d?'<button data-a="home">Home</button>':'<button data-a="floors">Floors</button>'}<button data-a="who">Crew</button></div></div></div>`);return 0}
 
 
@@ -398,11 +419,22 @@ function floors(){const next=S.stars[S.open]?0:S.open,tot=Object.values(S.stars)
 /* Crew: who you play as, who is still locked and what they cost, and the upgrades with their levels as pips. */
 function people(){const mid=G.vis.length>1&&!G.done,more=n=>S.coins?` ${n} more to go.`:'';
  panel(`<div class="hd"><h2>Crew</h2><span class="bal">${TOK}${S.coins} tokens</span></div>${mid?'<p>Changing courier restarts this floor.</p>':''}<div class="cs">${Object.entries(WHO).sort((a,b)=>a[1].cost-b[1].cost).map(([k,p])=>{const own=S.own.includes(k),on=k===S.who,short=p.cost-S.coins;return`<div class="c ${on?'on':''} ${own?'':'lk'}">${look1(k)}${on?'<span class="tag">Playing now</span>':own?'':'<span class="tag">Locked</span>'}<h3>${p.n}</h3><p><b>${p.t}.</b> ${p.d}</p>${on?'':own?`<button class="go" data-w="${k}">Play as ${p.n}</button>`:short>0?`<p class="need">${TOK}Costs ${p.cost}.${more(short)}</p>`:`<button class="go" data-w="${k}">${TOK}Unlock for ${p.cost}</button>`}</div>`}).join('')}</div><h3>Upgrades for everyone</h3><div class="us">${Object.entries(UPS).map(([k,u])=>{const l=S.up[k],c=u.p[l];return`<div class="u"><div><b>${u.n}</b><span class="pips" role="img" aria-label="Level ${l} of 3">${[0,1,2].map(n=>`<i class="${n<l?'on':''}"></i>`).join('')}</span><p>${u.d}</p></div>${!c?'<b>Full</b>':S.coins>=c?`<button class="go" data-u="${k}">${TOK}${c}</button>`:`<p class="need">${TOK}Costs ${c}.${more(c-S.coins)}</p>`}</div>`}).join('')}</div><div class="row"><button data-a="close">${BK()}</button></div>`)}
+/* ---------- Phone app: the game can be put on a home screen, where it opens full screen and plays without a connection. ----------
+   That needs manifest.webmanifest, sw.js and the icons folder beside this file; where they are missing (the private artifact), none of this shows. */
+const TOUCH=matchMedia('(pointer:coarse)').matches,IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),alone=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+let canApp=0,ask=null;
+document.documentElement.classList.toggle('touch',TOUCH);if(TOUCH)$('b').setAttribute('aria-label','Station maze. Swipe to move one step, or tap a path to walk there.');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});addEventListener('appinstalled',()=>{ask=null});
+if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').then(()=>{canApp=1},()=>{});
+const buzz=n=>{if(S.set.buzz&&navigator.vibrate)try{navigator.vibrate(n)}catch{}};
+const appBox=()=>alone()||!canApp?'':`<section class="s"><h3>Install as an app</h3><p>${ask?'Put Last train on your home screen. It opens full screen and plays without a connection.':(IOS?'Open this page in Safari, tap Share, then Add to Home Screen.':'Open your browser\'s menu and choose Install app or Add to Home screen.')+' Last train then opens full screen and plays without a connection.'}</p>${ask?'<div class="row"><button class="go" data-a="install">Install Last train</button></div>':''}</section>`;
+/* Said once, on a phone, after a floor is cleared. */
+const appTip=()=>{if(!TOUCH||!canApp||alone()||S.tips.app)return'';S.tips.app=1;save();return'<p>You can put this game on your home screen: see Settings.</p>'};
 const seg=(k,o)=>`<div class="g">${o.map(([v,t])=>`<button data-set="${k}" data-v="${v}" aria-pressed="${String(S.set[k])===String(v)}">${t}</button>`).join('')}</div>`,chk=(k,t)=>`<label>${t}<input type="checkbox" data-set="${k}" ${S.set[k]?'checked':''}></label>`;
-function settings(){panel(`<h2>Settings</h2>
+function settings(){panel(`<h2>Settings</h2>${appBox()}
 <section class="s"><h3>Sound</h3><label>Music volume<input type="range" min="0" max="100" step="5" value="${S.set.mus}" data-set="mus"></label><label>Effects volume<input type="range" min="0" max="100" step="5" value="${S.set.vol}" data-set="vol"></label>${chk('mute','Mute everything')}</section>
 <section class="s"><h3>Game</h3><div class="l"><span>Walking speed</span>${seg('speed',[[0,'Slow'],[1,'Normal'],[2,'Fast']])}</div><div class="l"><span>Speech bubbles</span>${seg('talk',[['all','All'],['key','Important'],['off','Off']])}</div>${chk('still','Less movement on screen')}</section>
-<section class="s"><h3>Controls</h3><div class="ks"><b>W A S D or arrows</b><span>Move, push and hit</span><b>Space</b><span>Wait one action</span><b>Restart floor</b><span>The button under the confusion bar</span><b>Esc</b><span>Open or close this menu</span><b>Tap or click</b><span>Walk to a path, or hit a machine next to you</span></div>${chk('pad','Show arrow buttons')}</section>
+<section class="s"><h3>Controls</h3><div class="ks">${TOUCH?'<b>Swipe on the station</b><span>Move one step, push a crate or hit a machine</span><b>Tap a path</b><span>Walk there</span><b>Tap a machine next to you</b><span>Hit it</span><b>Tap your courier</b><span>Wait one action</span>':'<b>W A S D or arrows</b><span>Move, push and hit</span><b>Space</b><span>Wait one action</span><b>Restart floor</b><span>The button under the confusion bar</span><b>Esc</b><span>Open or close this menu</span><b>Tap or click</b><span>Walk to a path, or hit a machine next to you</span>'}</div>${chk('pad','Show arrow buttons')}${navigator.vibrate?chk('buzz','Vibrate when hit'):''}</section>
 <section class="s"><h3>Progress</h3><p>Saved in this browser.</p><div class="row"><button data-a="restart">Restart ${G.d?'today\'s floor':'floor '+G.f}</button><button data-a="wipe">Erase everything</button></div></section>
 <div class="row"><button class="go" data-a="close">${BK()}</button><button data-a="help">How to play</button>${intro?'':'<button data-a="home">Home</button>'}</div>`)}
 function help(){const a=[[ART.g,'Cleaning robot','2 hits to stop. Each of its hits adds 5%.'],[ART.h,'Ticket gate','3 hits to stop. Slow, but each of its hits adds 10%.'],[ART.w,'Ticket drone','1 hit to stop. Too fast to outrun, and adds 5%.'],[`<g transform="translate(24 52) scale(.6)">${ART.B}</g>`,'The big machine','Guards the train on floors 10 and 20, and each of its hits adds 10%. Beat it for 10 tokens, or pay 3 tokens from that floor for a ticket. Tom can use his staff keys instead.'],[BOX,'Crate','Push it into a gap to cross, or into a machine to flatten it.']],b=[['water','Cold drink','Clears 20%.'],['map','Station map','Clears 10% and lights up the area around you.'],['compass','Headphones','Clears 5%, and your next 8 actions are free.'],['berry','Mint','Clears 5%.'],['coin','Token','Spend it on new crew and upgrades.']],row=(s,t,d)=>`<div class="h">${ic(s)}<p><b>${t}</b><br>${d}</p></div>`;
@@ -414,6 +446,7 @@ $('dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
  else if(a==='wipe'){panel(`<h2>Erase everything?</h2><p>This removes your stars, tokens, crew and upgrades, and it can't be undone.</p><div class="row"><button class="go" data-a="set">Keep my progress</button><button data-a="gone">Erase everything</button></div>`)}
  else if(a==='gone'){const keep=S.set;S={...NEW(),set:keep};save();start(1);intro=1;title()}
  else if(a==='close')back();
+ else if(a==='install'&&ask){const e=ask;ask=null;e.prompt();e.userChoice.then(()=>settings(),()=>settings())}
  else if(a==='share'){const e=$('cp'),no=()=>{e.innerHTML='<textarea readonly rows="4" aria-label="Your result, ready to copy"></textarea>';e.firstChild.value=G.res;e.firstChild.select()};try{navigator.clipboard.writeText(G.res).then(()=>{e.textContent='Copied. Paste it into a message to compare.'},no)}catch{no()}}
  else if(set){S.set[set]=isNaN(v)?v:+v;save();look2();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));talk()}
  else if(w){if(!S.own.includes(w)){S.coins-=WHO[w].cost;S.own.push(w)}S.who=w;save();start(G.done==='win'&&G.f<LAST&&!G.d?G.f+1:G.f,G.d);people()}
@@ -458,7 +491,12 @@ function jingle(won){window.__j=won;const v=S.set.mute?0:Math.max(S.set.vol,30)/
 document.addEventListener('visibilitychange',()=>music());
 /* Browsers only allow sound after somebody presses something. */
 const wake=()=>{try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();music()}catch{}};addEventListener('pointerdown',wake);addEventListener('keydown',wake);
-$('b').addEventListener('click',e=>{const r=$('b').getBoundingClientRect(),[cx,cy,z]=G.view,x=Math.floor((e.clientX-r.left)/r.width*9/z+cx),y=Math.floor((e.clientY-r.top)/r.height*9/z+cy);if(x>=0&&y>=0&&x<M.n&&y<M.n)tap(y*M.n+x)});
+/* A swipe anywhere on the station is one step that way. A tap still walks to the path that was tapped. */
+let sw=null,swt=0;
+$('b').addEventListener('pointerdown',e=>{sw=e.pointerType==='mouse'?null:[e.clientX,e.clientY,e.pointerId]});
+$('b').addEventListener('pointerup',e=>{if(!sw||sw[2]!==e.pointerId)return;const x=e.clientX-sw[0],y=e.clientY-sw[1];sw=null;if(Math.max(Math.abs(x),Math.abs(y))<28||!$('ov').hidden)return;swt=performance.now();move(Math.abs(x)>Math.abs(y)?(x>0?1:3):(y>0?2:0))});
+$('b').addEventListener('pointercancel',()=>{sw=null});
+$('b').addEventListener('click',e=>{if(performance.now()-swt<400)return;const r=$('b').getBoundingClientRect(),[cx,cy,z]=G.view,x=Math.floor((e.clientX-r.left)/r.width*9/z+cx),y=Math.floor((e.clientY-r.top)/r.height*9/z+cy);if(x>=0&&y>=0&&x<M.n&&y<M.n)tap(y*M.n+x)});
 /* Physical key positions, so Caps Lock and other keyboard languages don't matter. */
 const KEYS={ArrowUp:0,KeyW:0,ArrowRight:1,KeyD:1,ArrowDown:2,KeyS:2,ArrowLeft:3,KeyA:3};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Escape'){if($('ov').hidden)settings();else if(intro)title();else if(!G.done)hide();return}if(!$('ov').hidden)return;

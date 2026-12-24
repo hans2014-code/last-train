@@ -9,7 +9,7 @@
 const fs=require('fs'),path=require('path'),file=path.join(__dirname,'..','index.html'),src=fs.readFileSync(file,'utf8');
 const rules=src.slice(src.indexOf('/* ---------- Enemies'),src.indexOf('/* ---------- Drawing'));
 const K=new Function(`const T=100,D=[[0,-1],[1,0],[0,1],[-1,0]],LAST=20,INK='',TOK='';let bt=0,S={coins:0,open:20,stars:{},who:'sam',own:[],tips:new Proxy({},{get:()=>1,set:()=>true}),day:{k:'',s:[0,0,0],n:0,b:0,t:0},set:{speed:1},up:{calm:0,pack:0,brave:0,bonus:0}};
-const WHO={sam:{n:'Sam'},may:{n:'May',free:6},anna:{n:'Anna'},tom:{n:'Tom',free:8}},$=()=>({classList:{remove(){},add(){}},getBoundingClientRect(){}}),save=()=>{},draw=()=>{},panel=()=>{},pop=()=>{},lunge=()=>{},beep=()=>{},layout=()=>{},hide=()=>{},talk=()=>{},yell=()=>{},feel=()=>{},jingle=()=>{},body=()=>'',swirl=()=>'',star=()=>'',look1=()=>'',setTimeout=()=>0,clearTimeout=()=>{};
+const WHO={sam:{n:'Sam'},may:{n:'May',free:6},anna:{n:'Anna'},tom:{n:'Tom',free:8}},$=()=>({classList:{remove(){},add(){}},getBoundingClientRect(){}}),save=()=>{},draw=()=>{},panel=()=>{},pop=()=>{},lunge=()=>{},beep=()=>{},layout=()=>{},hide=()=>{},talk=()=>{},yell=()=>{},feel=()=>{},jingle=()=>{},buzz=()=>{},appTip=()=>'',body=()=>'',swirl=()=>'',star=()=>'',look1=()=>'',setTimeout=()=>0,clearTimeout=()=>{};
 ${rules}
 const today0=today;see=()=>{};Math.random=()=>.9;
 const cp=g=>({...g,it:{...g.it},box:[...g.box],fill:[...g.fill],vis:[],seen:[],foes:g.foes.map(q=>({...q}))});

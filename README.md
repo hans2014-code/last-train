@@ -25,8 +25,20 @@ A maze game set in an underground station at night. The station has shut, none o
 | Space | Wait one action |
 | Esc | Open or close Settings |
 | Tap or click | Walk to a path, or hit a machine next to you |
+| Swipe on the station | Move one step, push a crate or hit a machine |
 
 Arrow buttons for phones, volume, walking speed and speech bubbles are under Settings.
+
+## On a phone
+
+Open the link on your phone and the game switches to a phone layout: the station fills the screen, you swipe to take a step or tap a path to walk there, and the buttons sit at the bottom.
+
+You can also put it on your home screen, where it opens full screen like an app and plays without a connection:
+
+- **Android (Chrome):** open Settings in the game and tap Install Last train, or use the browser menu and choose Install app.
+- **iPhone or iPad (Safari):** tap Share, then Add to Home Screen.
+
+Progress is saved on the device. On an iPhone, the home-screen app keeps its own progress, separate from Safari.
 
 ## About
 
