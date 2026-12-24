@@ -15,6 +15,7 @@ A maze game set in an underground station at night. The station has shut, none o
 - On floors 10 and 20 a giant ticket machine guards the train. Beat it, or collect 3 tokens and buy a ticket.
 - Each floor has 3 stars: reach the train, arrive at 50% confusion or less, and find every token.
 - Tokens unlock three more couriers and four upgrades.
+- After floor 3, Today's floor opens: a new layout every day, the same for everyone, with extra tokens for clearing it on days in a row.
 
 ## Controls
 
