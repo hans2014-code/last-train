@@ -21,5 +21,6 @@ This repository is the public copy of the game "Last train". The owner also keep
 - Today's floor keeps its progress in `S.day` inside the same save. The "Copy result" text ends with the public address, held in `SITE`; change it if the game moves.
 - One file serves computers and phones. On a phone the game must fill the screen exactly with nothing to scroll, upright and sideways, with the buttons at the bottom; the styles for that sit under the comment `/* Phones.` in `index.html`. A swipe on the station is one step, a tap walks to a path. After changing the layout, check phone sizes from 320 by 568 up to 412 by 915, and sideways.
 - `sw.js` always fetches the page fresh when there is a connection and only falls back to its saved copy offline, so players get updates without any version number being changed. Change `CACHE` in it only if the list of files changes. The icons are the courier Sam on his sky-blue background; redraw all four if his art changes.
-- `preview.png` is the picture shown when the link is shared. Retake it if the look of the game changes a lot.
+- `preview.png` is the picture shown when the link is shared: the home screen's title sign above its station scene, 1200 by 630. Retake it if either changes.
+- The music is made in the page, with nothing downloaded. Floors with the big machine switch to a second, tenser tune (`CHB`, `MELB`) until the machine is beaten or the floor ends; keep the two tunes at about the same loudness.
 - The art, names and music are original. Do not add names, characters or art from other games.
