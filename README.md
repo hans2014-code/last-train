@@ -9,6 +9,7 @@ A maze game set in an underground station at night. The station has shut, none o
 ## How to play
 
 - Walk to the last train on each of the 20 floors.
+- Mist fills the station: you see only the squares next to your courier, and it closes in again behind them. The train's door glows through it.
 - Every 3 steps add 5% confusion, and so does every swing at a machine. At 100% the floor restarts.
 - Cold drinks, station maps, headphones and mints in the dead ends clear confusion.
 - Cleaning robots, ticket gates and ticket drones chase you if you get too close. You can fight them, walk around them, or wait for them to pass.
@@ -24,14 +25,14 @@ A maze game set in an underground station at night. The station has shut, none o
 | W A S D or arrow keys | Move, push crates and hit machines |
 | Space | Wait one action |
 | Esc | Open or close Settings |
-| Tap or click | Walk to a path, or hit a machine next to you |
+| Tap or click | One step that way, or hit a machine next to you |
 | Swipe on the station | Move one step, push a crate or hit a machine |
 
 Arrow buttons for phones, volume, walking speed and speech bubbles are under Settings.
 
 ## On a phone
 
-Open the link on your phone and the game switches to a phone layout: the station fills the screen, you swipe to take a step or tap a path to walk there, and the buttons sit at the bottom.
+Open the link on your phone and the game switches to a phone layout: the station fills the screen, you swipe to take a step or tap the way you want to go, and the buttons sit at the bottom.
 
 You can also put it on your home screen, where it opens full screen like an app and plays without a connection:
 

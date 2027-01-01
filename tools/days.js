@@ -30,7 +30,20 @@ function solve(m,width,who){begin(m,who);const n=M.n,open=i=>M.g[i]!=='#';
  return won}
 /* a careless player: straight to the train, hitting whatever is next to them */
 function direct(m,who){begin(m,who);for(let n=0;n<300&&!G.done;n++){const a=G.foes.find(q=>q.hp>0&&nbs(G.at).includes(q.at));let t;if(a)t=a.at;else{const b=G.foes.find(q=>q.k==='B'&&q.hp>0),goal=locked()?b.at:M.x,c={[G.at]:-1},q=[G.at];while(q.length){const u=q.shift();for(const v of nbs(u))if(v>=0&&pas(v)&&!(v in c)&&(!dit(v)||G.box.includes(u))&&(v!==M.x||goal===M.x)){c[v]=u;q.push(v)}}if(!(goal in c))return{done:'stuck',conf:G.conf};let r=[goal];while(c[r[0]]!==G.at)r.unshift(c[r[0]]);t=r[0]}const k=nbs(G.at).indexOf(t),s0=G.steps;step(k);if(G.steps===s0&&!G.done)wait()}return{done:G.done||'slow',conf:G.conf}}
-return{build,make,WEEK,DAY0,DAYK,today0,solve,direct}`)();
+/* a first-time player: sees only what the mist allows, remembers where they have been, heads for the train's door, picks up what they pass */
+function blind(m,who){begin(m,who);const n=M.n,open=new Set([G.at]),wall=new Set,been=new Set([G.at]),goods={};
+ const eye=()=>{const X=G.at%n,Y=Math.floor(G.at/n),r=G.lit>0?3:S.who==='may'?2:1,dim=!(G.lit>0)&&G.conf>=50;for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const x=X+a,y=Y+b,far=Math.max(Math.abs(a),Math.abs(b));if(x<0||y<0||x>=n||y>=n||(dim&&far===r&&a&&b))continue;const i=y*n+x;if(pas(i)||dit(i)){open.add(i);wall.delete(i)}else wall.add(i);if(G.it[i])goods[i]=1;else delete goods[i]}};
+ const md=(a,b)=>Math.abs(a%n-b%n)+Math.abs(Math.floor(a/n)-Math.floor(b/n));
+ for(let k=0;k<400&&!G.done;k++){eye();const foe=G.foes.find(q=>q.hp>0&&nbs(G.at).includes(q.at));let t;
+  if(foe)t=foe.at;else{const c={[G.at]:-1},d={[G.at]:0},q=[G.at];while(q.length){const u=q.shift();for(const v of nbs(u))if(v>=0&&open.has(v)&&!(v in c)&&(!dit(v)||G.box.includes(u)||G.fill.includes(v))&&(v!==M.x||!locked())){c[v]=u;d[v]=d[u]+1;q.push(v)}}
+   const boss=G.foes.find(q=>q.k==='B'&&q.hp>0),goal=locked()?(open.has(boss.at)?boss.at:-1):M.x;let to=-1;
+   const near=Object.keys(goods).map(Number).filter(i=>i in c&&d[i]<=3).sort((a,b)=>d[a]-d[b])[0];
+   if(near!=null)to=near;else if(goal in c&&goal>=0)to=goal;else{let best=1e9;for(const i of Object.keys(c).map(Number)){if(been.has(i)&&!nbs(i).some(v=>v>=0&&!open.has(v)&&!wall.has(v)))continue;if(been.has(i))continue;const s=d[i]+md(i,M.x)*1.2;if(s<best){best=s;to=i}}
+    if(to<0)for(const i of Object.keys(c).map(Number)){if(!nbs(i).some(v=>v>=0&&!open.has(v)&&!wall.has(v)))continue;const s=d[i]+md(i,M.x)*1.2;if(s<best){best=s;to=i}}}
+   if(to<0||to===G.at){const v=nbs(G.at).find(v=>v>=0&&pas(v)&&v!==M.x);if(v==null)return{done:'stuck',conf:G.conf,steps:G.steps};t=v}else{let r=to;while(c[r]!==G.at)r=c[r];t=r}}
+  const s0=G.steps;step(nbs(G.at).indexOf(t));been.add(G.at);if(G.steps===s0&&!G.done)wait()}
+ return{done:G.done||'slow',conf:G.conf,steps:G.steps}}
+return{build,make,WEEK,DAY0,DAYK,today0,solve,direct,blind}`)();
 const iso=n=>new Date(n*864e5).toISOString().slice(0,10),arg=k=>+(process.argv.find(a=>a.startsWith('--'+k+'='))||'').slice(k.length+3)||0;
 if(require.main===module&&process.argv.includes('--check')){const from=arg('from'),to=arg('to')||K.DAYK.length,bad=[],conf=[];
  for(let i=from;i<to;i++){const n=K.DAY0+i,f=K.WEEK[(n+4)%7],m=K.today0(iso(n)),c=parseInt(K.DAYK[i],36),same=m&&m.f===f&&m.g===(K.build(f,n*97+c)||{}).g,d=K.direct(m),w=K.solve(m,120)||K.solve(m,600)||K.solve(m,4000);conf.push(d.conf);if(!same||d.done!=='win'||!w)bad.push(iso(n)+(same?'':' other layout')+(d.done==='win'?'':' careless player '+d.done)+(w?'':' no three-star route'))}
